@@ -2724,15 +2724,15 @@
       syncAppState({ save: true, render2D: true, render3D: true, rebuild3D: true });
     }
 
-    // Preset opcional EXCLUSIVO para Hab. 2 — TAZ (Cama 105×190 + Setup Taz 120×60 + Silla ergonómica; no borra otras habitaciones)
+    // Preset opcional EXCLUSIVO para Hab. 2 — TAZ (Cama 90×190 contra ventana Este + Setup Taz 120×60 Sur + Silla; armario libre; no borra otras habitaciones)
     function loadHab2TazPreset(replaceOnlyHab2 = true, deferSync = false) {
       if (replaceOnlyHab2) {
         userFurniture = userFurniture.filter(it => getRoomForItem(it) !== 'hab2');
       }
       const items = [
-        { name: 'Cama 105×190',     w: 105, h: 190, kind: 'bed',           color: '#93c5fd', x: 2.65, y: 8.71, rot: 270 },
-        { name: 'Setup Taz 120×60', w: 120, h: 60,  kind: 'mittzon_setup', color: '#e3c396', x: 4.21, y: 9.43, rot: 90, url: IKEA_MITTZON_URL },
-        { name: 'Silla ergonómica', w: 60,  h: 60,  kind: 'chair',         color: '#334155', x: 3.55, y: 9.58, rot: 270 }
+        { name: 'Cama 90×190',      w: 90,  h: 190, kind: 'bed',           color: '#93c5fd', x: 4.06, y: 9.12, rot: 0 },
+        { name: 'Setup Taz 120×60', w: 120, h: 60,  kind: 'mittzon_setup', color: '#e3c396', x: 2.90, y: 9.75, rot: 180, url: IKEA_MITTZON_URL },
+        { name: 'Silla ergonómica', w: 60,  h: 60,  kind: 'chair',         color: '#334155', x: 2.90, y: 9.20, rot: 0 }
       ];
       items.forEach(item => addUserFurniture(item, item.x, item.y, item.rot, true));
       if (!deferSync) {
@@ -5825,7 +5825,7 @@
 
         // Decoración acogedora Hab. 2 — TAZ (techo 2.25 m: alfombra pasillera, planta NE, balda libros + tira LED cálida + 2 pósters en pared Norte)
         const hab2TazDecor3D = new THREE.Group();
-        // 1. Alfombra moderna azul-pizarra/crema (x=2.55, z=9.62)
+        // 1. Alfombra moderna azul-pizarra/crema en la zona abierta frente al armario (x=2.45, z=8.68)
         const rugTex2 = mkTex((ctx, S) => {
           ctx.fillStyle = '#e7e5e0'; ctx.fillRect(0, 0, S, S);
           ctx.strokeStyle = '#334155'; ctx.lineWidth = 6; ctx.strokeRect(10, 10, S - 20, S - 20);
@@ -5834,12 +5834,12 @@
           ctx.fillStyle = '#0ea5e9'; ctx.globalAlpha = 0.35;
           ctx.fillRect(22, S * 0.45, S - 44, 12); ctx.globalAlpha = 1.0;
         }, 1, 1, 128);
-        const rug2 = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.012, 0.64), new THREE.MeshStandardMaterial({ map: rugTex2, roughness: 0.94 }));
-        rug2.position.set(2.55, 0.008, 9.62); rug2.receiveShadow = true; hab2TazDecor3D.add(rug2);
+        const rug2 = new THREE.Mesh(new THREE.BoxGeometry(1.20, 0.012, 0.70), new THREE.MeshStandardMaterial({ map: rugTex2, roughness: 0.94 }));
+        rug2.position.set(2.45, 0.008, 8.68); rug2.receiveShadow = true; hab2TazDecor3D.add(rug2);
 
-        // 2. Planta compacta esquina NE (x=4.25, z=8.42)
+        // 2. Planta compacta pared Norte junto al cabecero de la cama (x=3.35, z=8.38)
         const plant2 = new THREE.Group();
-        plant2.position.set(4.25, 0, 8.42);
+        plant2.position.set(3.35, 0, 8.38);
         const pot2 = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.08, 0.20, 14), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.72 }));
         pot2.position.y = 0.10; pot2.castShadow = true; plant2.add(pot2);
         const lfMat2 = new THREE.MeshStandardMaterial({ color: 0x2f6f3e, roughness: 0.78 });
@@ -5854,30 +5854,30 @@
         // 3. Pared Norte Hab. 2 (z=8.20, normal [0,-1], bajo techo 2.25 m): balda madera con libros + tira LED cálida + 2 pósters enmarcados
         const northWall2 = new THREE.Group();
         const oak2 = new THREE.MeshStandardMaterial({ color: 0x9b6e47, roughness: 0.64 });
-        const shelf2 = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.030, 0.16), oak2);
-        shelf2.position.set(2.38, 1.54, 8.28); shelf2.castShadow = true; northWall2.add(shelf2);
+        const shelf2 = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.030, 0.16), oak2);
+        shelf2.position.set(2.28, 1.54, 8.28); shelf2.castShadow = true; northWall2.add(shelf2);
         // Libros + mini plantita sobre la balda
         const bkCols2 = [0x1d4ed8, 0xf59e0b, 0x0f766e, 0xe11d48, 0x334155, 0x6366f1];
         for (let i = 0; i < 6; i++) {
           const bh = 0.16 + (i % 3) * 0.025;
           const bk = new THREE.Mesh(new THREE.BoxGeometry(0.032, bh, 0.12), new THREE.MeshStandardMaterial({ color: bkCols2[i], roughness: 0.78 }));
-          bk.position.set(1.98 + i * 0.036, 1.555 + bh / 2, 8.27); northWall2.add(bk);
+          bk.position.set(1.90 + i * 0.036, 1.555 + bh / 2, 8.27); northWall2.add(bk);
         }
         const miniPot2 = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.032, 0.075, 10), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 }));
-        miniPot2.position.set(2.74, 1.592, 8.28); northWall2.add(miniPot2);
+        miniPot2.position.set(2.60, 1.592, 8.28); northWall2.add(miniPot2);
         for (let k = 0; k < 4; k++) {
           const lf = new THREE.Mesh(new THREE.SphereGeometry(0.032, 7, 6), lfMat2);
-          lf.position.set(2.74 + Math.cos(k * 1.57) * 0.03, 1.64, 8.28 + Math.sin(k * 1.57) * 0.03); northWall2.add(lf);
+          lf.position.set(2.60 + Math.cos(k * 1.57) * 0.03, 1.64, 8.28 + Math.sin(k * 1.57) * 0.03); northWall2.add(lf);
         }
         // Tira LED cálida bajo la balda
         const tazLedMat = trackEmissive(new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xfbbf24, roughness: 0.25 }), 1.75, 0.45);
         furnEmissiveMats3D.push(tazLedMat);
-        const led2 = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.012, 0.014), tazLedMat);
-        led2.position.set(2.38, 1.520, 8.22); northWall2.add(led2);
+        const led2 = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.012, 0.014), tazLedMat);
+        led2.position.set(2.28, 1.520, 8.22); northWall2.add(led2);
 
-        // 2 pósters modernos enmarcados en negro junto a la balda (x=3.26 y x=3.74, y=1.54)
+        // 2 pósters modernos enmarcados en negro (zona abierta x=3.10 + sobre cabecero cama x=4.06, y=1.54)
         const blkFr2 = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.48 });
-        [[3.26, '#0f172a', '#38bdf8', '#f59e0b'], [3.74, '#1e293b', '#f43f5e', '#fde68a']].forEach(([px, bg, c1, c2]) => {
+        [[3.10, '#0f172a', '#38bdf8', '#f59e0b'], [4.06, '#1e293b', '#f43f5e', '#fde68a']].forEach(([px, bg, c1, c2]) => {
           const pTex = mkTex((ctx, S) => {
             ctx.fillStyle = bg; ctx.fillRect(0, 0, S, S);
             ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(S * 0.5, S * 0.36, S * 0.20, 0, Math.PI * 2); ctx.fill();
