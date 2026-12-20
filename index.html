@@ -1913,6 +1913,7 @@
       salon: [
         { name: "Mueble TV 160×42",           w: 160, h: 42,  kind: "tvstand",       color: "#a8a29e" },
         { name: "Sofá Chaise Longue 250×160", w: 250, h: 160, kind: "chaiselongue",  color: "#3f3f46" },
+        { name: "Mesa Centro 105×55",         w: 105, h: 55,  kind: "salontable",    color: "#b48a64" },
         { name: "Sillón Papasan Ø115",        w: 115, h: 115, kind: "papasan",       color: "#64748b" },
         { name: "Rascador Gatos 55×45",       w: 55,  h: 45,  kind: "cattree",       color: "#374151" },
         { name: "Lámpara Pie Cálida Ø38",     w: 38,  h: 38,  kind: "floorlamp",     color: "#fbbf24" },
@@ -2370,6 +2371,16 @@
             <circle cx="${(-r * 0.34).toFixed(1)}" cy="${(-r * 0.14).toFixed(1)}" r="1.9" fill="#4a2511"/>
             <circle cx="${(r * 0.32).toFixed(1)}" cy="${(r * 0.18).toFixed(1)}" r="3.4" fill="#fef3c7" stroke="#b45309" stroke-width="0.6"/>
             <circle cx="${(r * 0.32).toFixed(1)}" cy="${(r * 0.18).toFixed(1)}" r="1.9" fill="#4a2511"/>`;
+        } else if (item.kind === 'salontable') {
+          shape = `
+            <rect x="${(-hw).toFixed(1)}" y="${(-hh).toFixed(1)}" width="${wPx.toFixed(1)}" height="${hPx.toFixed(1)}" rx="3" fill="${item.color || '#b48a64'}" stroke="#452c1a" stroke-width="1.4"/>
+            <line x1="${(-hw + 3).toFixed(1)}" y1="0" x2="${(hw - 3).toFixed(1)}" y2="0" stroke="#785032" stroke-width="0.7" stroke-dasharray="3 2"/>
+            <!-- Bandeja central + platos/cuencos y tazas para comer en el sofá -->
+            <rect x="${(-hw * 0.56).toFixed(1)}" y="${(-hh * 0.58).toFixed(1)}" width="${(wPx * 0.56).toFixed(1)}" height="${(hPx * 0.58).toFixed(1)}" rx="2" fill="#7c5436" stroke="#452c1a" stroke-width="0.7"/>
+            <circle cx="${(-hw * 0.28).toFixed(1)}" cy="${(-hh * 0.04).toFixed(1)}" r="4.4" fill="#f8fafc" stroke="#94a3b8" stroke-width="0.7"/>
+            <circle cx="${(hw * 0.24).toFixed(1)}" cy="${(hh * 0.04).toFixed(1)}" r="4.4" fill="#fef3c7" stroke="#d97706" stroke-width="0.7"/>
+            <circle cx="${(hw * 0.66).toFixed(1)}" cy="${(-hh * 0.28).toFixed(1)}" r="2.6" fill="#f8fafc" stroke="#64748b" stroke-width="0.6"/>
+            <circle cx="${(-hw * 0.66).toFixed(1)}" cy="${(hh * 0.28).toFixed(1)}" r="2.6" fill="#fef08a" stroke="#d97706" stroke-width="0.6"/>`;
         } else if (item.kind === 'bistrochair') {
           shape = `
             <rect x="${(-hw * 0.88).toFixed(1)}" y="${(-hh * 0.88).toFixed(1)}" width="${(wPx * 0.88).toFixed(1)}" height="${(hPx * 0.88).toFixed(1)}" rx="3.5" fill="none" stroke="#1e293b" stroke-width="1.5"/>
@@ -2788,7 +2799,8 @@
         { name: 'Mueble TV 160×42',           w: 160, h: 42,  kind: 'tvstand',       color: '#a8a29e', x: 2.66, y: 2.50, rot: 90 },
         { name: 'Rascador Gatos 55×45',       w: 55,  h: 45,  kind: 'cattree',       color: '#374151', x: 2.64, y: 1.32, rot: 90 },
         { name: 'Sofá Chaise Longue 250×160', w: 250, h: 160, kind: 'chaiselongue',  color: '#3f3f46', x: 0.86, y: 2.30, rot: 270 },
-        { name: 'Sillón Papasan Ø115',        w: 115, h: 115, kind: 'papasan',       color: '#64748b', x: 0.65, y: 4.45, rot: 225 },
+        { name: 'Mesa Centro 105×55',         w: 105, h: 55,  kind: 'salontable',    color: '#b48a64', x: 1.68, y: 1.92, rot: 90 },
+        { name: 'Sillón Papasan Ø115',        w: 115, h: 115, kind: 'papasan',       color: '#64748b', x: 0.65, y: 4.45, rot: 210 },
         { name: 'Setup Yahiza 140×60',        w: 140, h: 60,  kind: 'mittzon_setup', color: '#e3c396', x: 2.18, y: 5.80, rot: 180, url: IKEA_MITTZON_URL },
         { name: 'Silla ergonómica',           w: 60,  h: 60,  kind: 'chair',         color: '#334155', x: 2.18, y: 5.34, rot: 0 },
         { name: 'Lámpara Pie Cálida Ø38',     w: 38,  h: 38,  kind: 'floorlamp',     color: '#fbbf24', x: 2.66, y: 4.58, rot: 0 },
@@ -3592,7 +3604,7 @@
         const pcRgb = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.38, 0.02), trackEmissive(new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0xa855f7 }), 1.6, 0.3));
         pcRgb.position.set(wM / 2 - 0.15, 0.24, -dM / 2 + Math.min(0.44, dM * 0.72) + 0.055); g.add(pcRgb);
         // Lámpara cálida esquina trasera izquierda
-        const lampMat = trackEmissive(new THREE.MeshStandardMaterial({ color: 0xfff7ed, emissive: 0xfbbf24, roughness: 0.4 }), 1.5, 0.3);
+        const lampMat = trackEmissive(new THREE.MeshStandardMaterial({ color: 0xffedd5, emissive: 0xff9933, roughness: 0.38 }), 1.95, 0.62);
         const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), lampMat);
         lamp.position.set(-wM / 2 + 0.14, h + 0.10, -dM / 2 + 0.14); g.add(lamp);
       } else if (kind === 'mittzon') {
@@ -4375,6 +4387,50 @@
           hdl.position.set(cx + Math.cos(rotY) * 0.036, h + 0.044, cz + Math.sin(rotY) * 0.036);
           hdl.rotation.y = -rotY; g.add(hdl);
         });
+      } else if (kind === 'salontable') {
+        // Mesa de centro / comedor elevable frente al sofá (~0.48 m alto): nogal cálido, patas metálicas negras, balda inferior y menaje para comer
+        const h = 0.48, topT = 0.032;
+        const woodTopMat = new THREE.MeshStandardMaterial({ color: colHex, roughness: 0.56 });
+        const woodDarkMat = new THREE.MeshStandardMaterial({ color: 0x6b472b, roughness: 0.65 });
+        const legMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.42, metalness: 0.55 });
+        const plateMat1 = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.26 });
+        const plateMat2 = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.30 });
+        const candleGlow = trackEmissive(new THREE.MeshStandardMaterial({ color: 0xfff3d6, emissive: 0xff9933, roughness: 0.25 }), 2.2, 0.85);
+
+        // 4 patas negras esbeltas + bastidor bajo tablero
+        const lx = wM / 2 - 0.055, lz = dM / 2 - 0.055;
+        [[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]].forEach(([px, pz]) => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.010, h - topT, 10), legMat);
+          leg.position.set(px, (h - topT) / 2, pz); leg.castShadow = true; g.add(leg);
+        });
+        const apron = new THREE.Mesh(new THREE.BoxGeometry(wM - 0.08, 0.045, dM - 0.08), legMat);
+        apron.position.y = h - topT - 0.022; g.add(apron);
+
+        // Balda inferior de almacenaje con revistas/libros y mando
+        const shelf = new THREE.Mesh(new THREE.BoxGeometry(wM - 0.10, 0.020, dM - 0.10), woodDarkMat);
+        shelf.position.y = 0.16; shelf.castShadow = true; shelf.receiveShadow = true; g.add(shelf);
+        const bkA = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.028, 0.18), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.75 }));
+        bkA.position.set(-wM * 0.22, 0.184, 0.02); bkA.rotation.y = 0.12; g.add(bkA);
+        const bkB = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.022, 0.16), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.72 }));
+        bkB.position.set(-wM * 0.21, 0.209, 0.02); bkB.rotation.y = -0.08; g.add(bkB);
+
+        // Tablero superior de madera cálida con ranura de tapa elevable
+        const top = new THREE.Mesh(new THREE.BoxGeometry(wM, topT, dM), woodTopMat);
+        top.position.y = h - topT / 2; top.castShadow = true; top.receiveShadow = true; g.add(top);
+        const seam = new THREE.Mesh(new THREE.BoxGeometry(wM - 0.02, 0.004, 0.006), woodDarkMat);
+        seam.position.set(0, h + 0.001, 0); g.add(seam);
+
+        // Bandeja de madera + 2 platos/cuencos + 2 tazas + velita cálida
+        const tray = new THREE.Mesh(new THREE.BoxGeometry(Math.min(0.46, wM * 0.46), 0.016, Math.min(0.30, dM * 0.56)), woodDarkMat);
+        tray.position.set(-0.04, h + 0.008, 0); tray.castShadow = true; g.add(tray);
+        const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.068, 0.016, 18), plateMat1);
+        p1.position.set(-0.15, h + 0.024, -0.02); p1.castShadow = true; g.add(p1);
+        const p2 = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.064, 0.022, 18), plateMat2);
+        p2.position.set(0.07, h + 0.027, 0.02); p2.castShadow = true; g.add(p2);
+        const mug1 = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.026, 0.064, 12), plateMat1);
+        mug1.position.set(wM * 0.30, h + 0.032, -dM * 0.16); mug1.castShadow = true; g.add(mug1);
+        const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.025, 0.056, 12), candleGlow);
+        candle.position.set(-wM * 0.32, h + 0.028, dM * 0.16); g.add(candle);
       } else if (kind === 'bistrochair') {
         // Silla bistró de terraza (estructura metálica fina negra + listones madera cálida en asiento y respaldo -Z)
         const seatH = 0.45, totalH = 0.82;
@@ -4407,9 +4463,9 @@
         const blkMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.42, metalness: 0.55 });
         const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4a359, roughness: 0.30, metalness: 0.78 });
         const shadeMat = trackEmissive(new THREE.MeshStandardMaterial({
-          color: 0xfff3d6, emissive: 0xffb347, roughness: 0.82, transparent: true, opacity: 0.94, side: THREE.DoubleSide
-        }), 1.45, 0.55);
-        const bulbMat = trackEmissive(new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xfbbf24, roughness: 0.2 }), 2.2, 0.9);
+          color: 0xffe4b5, emissive: 0xff9933, roughness: 0.80, transparent: true, opacity: 0.94, side: THREE.DoubleSide
+        }), 1.75, 0.72);
+        const bulbMat = trackEmissive(new THREE.MeshStandardMaterial({ color: 0xffedd5, emissive: 0xff9a3c, roughness: 0.2 }), 2.4, 1.1);
 
         const base = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.72, r * 0.76, 0.024, 24), blkMat);
         base.position.y = 0.012; base.castShadow = true; base.receiveShadow = true; g.add(base);
@@ -4426,9 +4482,9 @@
         const botRim = new THREE.Mesh(new THREE.TorusGeometry(r * 0.98, 0.005, 6, 24), brassMat);
         botRim.rotation.x = Math.PI / 2; botRim.position.y = totalH - 0.30; g.add(botRim);
 
-        const lampLight = new THREE.PointLight(0xffb74d, isNight3D ? 1.05 : 0.35, 4.2);
+        const lampLight = new THREE.PointLight(0xff9636, isNight3D ? 1.15 : 0.55, 5.5);
         lampLight.position.set(0, totalH - 0.18, 0);
-        lampLight.userData = { nightIntensity: 1.05, dayIntensity: 0.35 };
+        lampLight.userData = { nightIntensity: 1.15, dayIntensity: 0.55 };
         g.add(lampLight);
       } else if (kind === 'storagecab') {
         // Armario trastero 100% CERRADO de plástico/resina exterior impermeable (estilo Keter, ~1.84 m alto) con patas elevadas, puertas dobles completas y tapa ligeramente inclinada
@@ -4589,7 +4645,7 @@
         pcLed.position.set(wM / 2 - 0.26, 0.22, -dM / 2 + pcD + 0.065); g.add(pcLed);
         const orbBase = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.050, 0.036, 12), new THREE.MeshStandardMaterial({ color: 0x9b6e47, roughness: 0.55 }));
         orbBase.position.set(-wM / 2 + 0.13, h + 0.018, -dM / 2 + 0.14); g.add(orbBase);
-        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 10), trackEmissive(new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xfbbf24, roughness: 0.35 }), 1.65, 0.45));
+        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 10), trackEmissive(new THREE.MeshStandardMaterial({ color: 0xffedd5, emissive: 0xff9933, roughness: 0.32 }), 2.05, 0.70));
         orb.position.set(-wM / 2 + 0.13, h + 0.095, -dM / 2 + 0.14); g.add(orb);
       } else if (kind === 'towerfan') {
         const rBase = Math.min(wM, dM) * 0.46;
@@ -5017,9 +5073,9 @@
       scene3D.add(grid3D);
 
       // Iluminación global con frustum de sombra que cubre los 6.93 × 14.21 m del piso
-      hemi3D = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.55);
+      hemi3D = new THREE.HemisphereLight(0xffd29d, 0x3b2214, 0.56);
       scene3D.add(hemi3D);
-      dir3D = new THREE.DirectionalLight(0xfffbeb, 0.80);
+      dir3D = new THREE.DirectionalLight(0xffbe6b, 0.62);
       dir3D.position.set(10, 18, 16);
       dir3D.target.position.set(3.0, 0, 7.2);
       scene3D.add(dir3D.target);
@@ -5789,7 +5845,7 @@
         });
 
         // Guirnalda cálida sobre la pared Este (y = 2.18..2.36 m)
-        const bulbMat4 = trackEmissive(new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xfbbf24, roughness: 0.25 }), 1.85, 0.55);
+        const bulbMat4 = trackEmissive(new THREE.MeshStandardMaterial({ color: 0xffedd5, emissive: 0xff9933, roughness: 0.25 }), 2.10, 0.72);
         furnEmissiveMats3D.push(bulbMat4);
         const wireMat4 = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.8 });
         const garPts4 = [];
@@ -5815,7 +5871,7 @@
         hab4YahizaDecor3D.add(eastWall4);
         tallFixtureRecords3D.push({ mesh: eastWall4, mode: 'hide-on-wall-cut', room: 'hab4', wallNormal: [1, 0] });
 
-        const hab4WarmLight = new THREE.PointLight(0xffcf87, 0.85, 3.4);
+        const hab4WarmLight = new THREE.PointLight(0xff9a3c, 1.30, 4.2);
         hab4WarmLight.position.set(6.05, 1.85, 4.95);
         hab4YahizaDecor3D.add(hab4WarmLight);
         warmLights3D.push(hab4WarmLight);
@@ -5874,7 +5930,7 @@
           lf.position.set(2.60 + Math.cos(k * 1.57) * 0.03, 1.64, 8.28 + Math.sin(k * 1.57) * 0.03); northWall2.add(lf);
         }
         // Tira LED cálida bajo la balda
-        const tazLedMat = trackEmissive(new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xfbbf24, roughness: 0.25 }), 1.75, 0.45);
+        const tazLedMat = trackEmissive(new THREE.MeshStandardMaterial({ color: 0xffedd5, emissive: 0xff9933, roughness: 0.25 }), 2.00, 0.65);
         furnEmissiveMats3D.push(tazLedMat);
         const led2 = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.012, 0.014), tazLedMat);
         led2.position.set(2.28, 1.520, 8.22); northWall2.add(led2);
@@ -5897,7 +5953,7 @@
         hab2TazDecor3D.add(northWall2);
         tallFixtureRecords3D.push({ mesh: northWall2, mode: 'hide-on-wall-cut', room: 'hab2', wallNormal: [0, -1] });
 
-        const hab2WarmLight = new THREE.PointLight(0xffcf87, 0.80, 3.6);
+        const hab2WarmLight = new THREE.PointLight(0xff9a3c, 1.25, 4.4);
         hab2WarmLight.position.set(3.05, 1.85, 9.15);
         hab2TazDecor3D.add(hab2WarmLight);
         warmLights3D.push(hab2WarmLight);
@@ -5911,7 +5967,7 @@
         // Decoración acogedora Hab. 1 — ADRIA (llumetes càlides, estantería libros y planta colgante bajo techo 2.25 m)
         const adriaDecor3D = new THREE.Group();
         const wireMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
-        const bulbMat = trackEmissive(new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xfbbf24, roughness: 0.3 }), 1.85, 0.55);
+        const bulbMat = trackEmissive(new THREE.MeshStandardMaterial({ color: 0xffedd5, emissive: 0xff9933, roughness: 0.28 }), 2.10, 0.72);
         furnEmissiveMats3D.push(bulbMat);
         const leafDark = new THREE.MeshStandardMaterial({ color: 0x2f6f3e, roughness: 0.78 });
         const leafLight = new THREE.MeshStandardMaterial({ color: 0x4d8b55, roughness: 0.76 });
@@ -6013,7 +6069,7 @@
         adriaDecor3D.add(nbFlagGroup);
         tallFixtureRecords3D.push({ mesh: nbFlagGroup, mode: 'hide-on-wall-cut', room: 'hab1', wallNormal: [1, 0] });
 
-        const adriaWarmLight = new THREE.PointLight(0xffb84d, 0.95, 3.4);
+        const adriaWarmLight = new THREE.PointLight(0xff9a3c, 1.35, 4.2);
         adriaWarmLight.position.set(1.75, 1.78, 11.65);
         adriaDecor3D.add(adriaWarmLight);
         warmLights3D.push(adriaWarmLight);
@@ -6126,7 +6182,7 @@
         // Guirnalda de lucecitas cálidas Galería / Lavadero (cutaway-aware, paredes Este y Sur, y=2.24..2.46 m)
         const galeriaDecor3D = new THREE.Group();
         const galWireMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
-        const galBulbMat = trackEmissive(new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xfbbf24, roughness: 0.25 }), 1.90, 0.60);
+        const galBulbMat = trackEmissive(new THREE.MeshStandardMaterial({ color: 0xffedd5, emissive: 0xff9933, roughness: 0.25 }), 2.15, 0.75);
         furnEmissiveMats3D.push(galBulbMat);
         const mkGalString = (pts, bulbCount) => {
           const sg = new THREE.Group();
@@ -6159,7 +6215,7 @@
         galeriaDecor3D.add(galSouthLights);
         tallFixtureRecords3D.push({ mesh: galSouthLights, mode: 'hide-on-wall-cut', room: 'galeria', wallNormal: [0, 1] });
 
-        const galeriaWarmLight = new THREE.PointLight(0xffb74d, 0.90, 4.4);
+        const galeriaWarmLight = new THREE.PointLight(0xff9a3c, 1.35, 5.2);
         galeriaWarmLight.position.set(5.85, 2.18, 8.65);
         galeriaDecor3D.add(galeriaWarmLight);
         warmLights3D.push(galeriaWarmLight);
@@ -6307,7 +6363,7 @@
 
         // Lucecitas cálidas bordeando el peto y entre las palmeras
         const pWireMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.82 });
-        const pBulbMat = trackEmissive(new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xfbbf24, roughness: 0.28 }), 1.95, 0.58);
+        const pBulbMat = trackEmissive(new THREE.MeshStandardMaterial({ color: 0xffedd5, emissive: 0xff9933, roughness: 0.26 }), 2.15, 0.75);
         furnEmissiveMats3D.push(pBulbMat);
 
         function addPatioGarland(pts, nBulbs) {
@@ -6340,7 +6396,7 @@
         ], 8);
 
         // Luz cálida suave en el patio trasero
-        const patioWarmLight = new THREE.PointLight(0xffb74d, 0.95, 3.4);
+        const patioWarmLight = new THREE.PointLight(0xff9a3c, 1.35, 4.2);
         patioWarmLight.position.set(0.88, 1.12, 13.92);
         patioDecor3D.add(patioWarmLight);
         warmLights3D.push(patioWarmLight);
@@ -6412,7 +6468,7 @@
 
       const rgbCur = new THREE.PointLight(0xa855f7, 1.4, 3.0);
       rgbCur.position.set(1.70, 1.05, 2.15); roomCur3D.add(rgbCur); rgbLights3D.push(rgbCur);
-      const warmCur = new THREE.PointLight(0xf59e0b, 1.1, 2.6);
+      const warmCur = new THREE.PointLight(0xff9a3c, 1.35, 3.2);
       warmCur.position.set(1.75, 0.98, 1.55); roomCur3D.add(warmCur); warmLights3D.push(warmCur);
 
       const chairCurRef = buildUserFurnitureMesh3D({ kind: 'chair', w: 64, h: 64, color: '#18181b', name: 'Silla actual' });
@@ -7539,31 +7595,37 @@
       };
       if (isNight3D) {
         if (threeInitialized) {
-          scene3D.background.setHex(0x0b1120);
-          hemi3D.intensity = 0.50;
-          dir3D.intensity = 0.68;
-          renderer3D.toneMappingExposure = 1.0;
-          rgbLights3D.forEach(l => { l.intensity = 1.55; });
-          warmLights3D.forEach(l => { l.intensity = 1.25; });
+          scene3D.background.setHex(0x0f0c0a);
+          hemi3D.color.setHex(0xffd29d);
+          hemi3D.groundColor.setHex(0x3b2214);
+          hemi3D.intensity = 0.56;
+          dir3D.color.setHex(0xffbe6b);
+          dir3D.intensity = 0.62;
+          renderer3D.toneMappingExposure = 1.02;
+          rgbLights3D.forEach(l => { l.intensity = 1.45; });
+          warmLights3D.forEach(l => { l.intensity = 1.45; });
           applyEmissives(apartment3D);
           applyEmissives(furnLayer3D);
           applyEmissives(roomCur3D);
         }
-        btn.textContent = 'Modo Gaming RGB (Noche)';
-        btn.className = 'w-full py-2 px-3 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-semibold transition shadow-sm';
+        btn.textContent = 'Modo Cálido (Noche)';
+        btn.className = 'w-full py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold transition shadow-sm';
       } else {
         if (threeInitialized) {
-          scene3D.background.setHex(0x1e293b);
-          hemi3D.intensity = 0.62;
+          scene3D.background.setHex(0x231d19);
+          hemi3D.color.setHex(0xfff0d4);
+          hemi3D.groundColor.setHex(0x6b5240);
+          hemi3D.intensity = 0.66;
+          dir3D.color.setHex(0xffdfa8);
           dir3D.intensity = 0.78;
-          renderer3D.toneMappingExposure = 0.90;
+          renderer3D.toneMappingExposure = 0.94;
           rgbLights3D.forEach(l => { l.intensity = 0.35; });
-          warmLights3D.forEach(l => { l.intensity = 0.30; });
+          warmLights3D.forEach(l => { l.intensity = 0.55; });
           applyEmissives(apartment3D);
           applyEmissives(furnLayer3D);
           applyEmissives(roomCur3D);
         }
-        btn.textContent = 'Luz Día (Estudio)';
+        btn.textContent = 'Luz Día Cálida';
         btn.className = 'w-full py-2 px-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold transition shadow-sm';
       }
     }
