@@ -721,7 +721,7 @@
                 <text x="80.5" y="36" font-size="7.5" class="font-mono-cad" fill="#334155">2,9 m²</text>
                 <text x="80.5" y="188" font-size="10.5" font-weight="700" class="vinyl-label">MENJADOR / SALÓ</text>
                 <text x="80.5" y="202" font-size="8.6" class="font-mono-cad vinyl-label" fill="#334155">15,1 m² (2,93×5,15)</text>
-                <text x="285" y="110" font-size="9.5" font-weight="700" class="vinyl-label">HAB. 3 (GRAN)</text>
+                <text x="285" y="110" font-size="9" font-weight="700" class="vinyl-label">HAB. 3 — WESO EMO</text>
                 <text x="285" y="123" font-size="8" class="font-mono-cad vinyl-label" fill="#334155">10,6 m² (3,50×2,65 útils)</text>
                 <text x="222" y="212" font-size="6.8" font-weight="700" class="vinyl-label">DISTRIB.</text>
                 <text x="222" y="222" font-size="6.5" class="font-mono-cad vinyl-label" fill="#334155">1,9 m²</text>
@@ -1098,7 +1098,7 @@
             Preset ADRIA (Hab. 1)
           </button>
           <button id="btn-preset-hab3-emo-2d" class="py-1.5 px-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-purple-200 border border-purple-500/40 text-[11px] font-semibold shadow-sm transition">
-            Preset Hab. 3 (Emo)
+            Preset WESO EMO (Hab. 3)
           </button>
         </div>
         <div class="grid grid-cols-1 gap-1.5">
@@ -1341,7 +1341,7 @@
           <!-- Presets opcionales y vaciado -->
           <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-200">
             <button id="btn-3d-default-hab1" class="py-1.5 px-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-semibold transition">Preset ADRIA</button>
-            <button id="btn-3d-preset-hab3-emo" class="py-1.5 px-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-purple-200 border border-purple-500/40 text-[10px] font-semibold transition">Preset Hab. 3 (Emo)</button>
+            <button id="btn-3d-preset-hab3-emo" class="py-1.5 px-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-purple-200 border border-purple-500/40 text-[10px] font-semibold transition">Preset WESO EMO</button>
             <button id="btn-3d-preset-4setups" class="py-1.5 px-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-semibold transition">4 Setups</button>
             <button id="btn-3d-add-rads" class="py-1.5 px-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-[10px] font-semibold transition">+ Radiadores</button>
             <button id="btn-3d-clear-scope" class="col-span-2 py-1.5 px-1.5 rounded-lg bg-white hover:bg-red-50 border border-red-200 text-red-600 text-[10px] font-semibold transition">Vaciar vista</button>
@@ -1539,7 +1539,7 @@
 
     const ROOMS = {
       salon:        { name: "Menjador / Saló", type: "Interior", tex: "parquet", wallH: 2.75, usableSqm: 15.1, x: 0.0, y: 1.0, w: 2.93, h: 5.15, dims: "2,93 × 5,15 m", area: "15,1 m²", floor: "Parquet en damero", carpentry: "Balconera PVC (50 cm a cada costat) + 2 portes vidre groc (84 cm)", orientation: "Exterior a calle (Norte)", notes: "Paret est: 2,40 m + 0,84 m porta + 1,91 m. Paret oest: 2,50 + 2,64 m (5,14 m). 95 cm fins a la porta d'entrada." },
-      hab3:         { name: "Hab. 3 (Gran exterior)", type: "Interior", tex: "terrazo", wallH: 2.75, usableSqm: 9.3, x: 2.93, y: 0.80, w: 4.00, h: 2.65, dims: "3,50×2,65 útils (+arm.)", area: "10,6 m²", floor: "Terrazo oscuro", carpentry: "Ventana corredera doble PVC + puerta abatible", orientation: "Exterior a calle (Norte)", notes: "3,50 m d'amplada lliure a partir de l'armari encastat (0,50 m de fons; 9,3 m² útils + 1,3 m² armari). Des d'on s'obre la porta fins a la paret dreta hi ha exactament 2,25 m." },
+      hab3:         { name: "Hab. 3 — WESO EMO", type: "Interior", tex: "terrazo", wallH: 2.75, usableSqm: 9.3, x: 2.93, y: 0.80, w: 4.00, h: 2.65, dims: "3,50×2,65 útils (+arm.)", area: "10,6 m²", floor: "Terrazo oscuro", carpentry: "Ventana corredera doble PVC + puerta abatible", orientation: "Exterior a calle (Norte)", notes: "3,50 m d'amplada lliure a partir de l'armari encastat (0,50 m de fons; 9,3 m² útils + 1,3 m² armari). Des d'on s'obre la porta fins a la paret dreta hi ha exactament 2,25 m." },
       cocina:       { name: "Cocina", type: "Interior", tex: "porcelanico", wallH: 2.25, usableSqm: 7.0, x: 0.95, y: 6.15, w: 3.50, h: 2.00, dims: "3,50 × 2,00 m", area: "7,0 m²", floor: "Porcelánico gris", carpentry: "Puerta acristalada + ventana a galería", orientation: "Interior a galería (Este)", notes: "Distribución en L con despensa, nevera, placa/horno, fregadero, MW y telefonillo." },
       hab2:         { name: "Habitación 2 (Pasillo)", type: "Interior", tex: "terrazo", wallH: 2.25, usableSqm: 5.6, x: 0.95, y: 8.15, w: 3.60, h: 1.94, dims: "2,90×1,94 útils (3,60 total)", area: "7,0 m²", floor: "Terrazo oscuro", carpentry: "Ventana interior a galería/lavadero + puerta abatible 83 cm", orientation: "Interior a galería / lavadero (Este)", notes: "3,60 × 1,94 m totals (2,77 m fins a la porta oberta de 0,83 m; 2,90 m fins a l'armari encastat de 0,70 m de fons; la porta sobresurt 13 cm respecte l'armari). Finestra interior cap a la galeria." },
       hab1:         { name: "Hab. 1 — ADRIA", type: "Interior", tex: "terrazo", wallH: 2.25, usableSqm: 5.08, x: 0.95, y: 11.09, w: 2.10, h: 2.42, poly: [[0.95,11.09],[3.65,11.09],[3.65,12.06],[3.05,12.06],[3.05,13.51],[0.95,13.51]], customPath: "M 52.25 609.95 L 200.75 609.95 L 200.75 663.3 L 167.75 663.3 L 167.75 743.05 L 52.25 743.05 Z", dims: "2,10 × 2,42 m + arm.", area: "5,7 m²", floor: "Terrazo oscuro", carpentry: "Puerta patio SO abriendo hacia adentro + entrada NE (sobre armario)", orientation: "Interior a patio trasero (Sur)", notes: "5,1 m² útils + 0,6 m² armari NE. Paret nord íntegra de 2,14 m fins a la porta d'entrada (sobre l'armari); 1,45 m d'escriptori a la paret est; amb porta del pati oberta queden 1,76 m × 1,28 m." },
@@ -1708,7 +1708,7 @@
 
     // Calculadora de Alquiler Proporcional
     const rentBedrooms = [
-      { key: 'hab3', label: 'Hab. 3 (Gran)', sqm: 10.6 },
+      { key: 'hab3', label: 'Hab. 3 — WESO EMO', sqm: 10.6 },
       { key: 'hab2', label: 'Hab. 2 (Pasillo)', sqm: 7.0 },
       { key: 'hab1', label: 'Hab. 1 — ADRIA', sqm: 5.7 },
       { key: 'hab4', label: 'Hab. 4 (Petita)', sqm: 4.8 }
@@ -2585,16 +2585,17 @@
       syncAppState({ save: true, render2D: true, render3D: true, rebuild3D: true });
     }
 
-    // Preset opcional EXCLUSIVO para Hab. 3 (Gran exterior — Rollo Emo + Acuario; no borra otras habitaciones)
+    // Preset opcional EXCLUSIVO para Hab. 3 — WESO EMO (Cama Emo + Sillón Redondo + MITTZON Setup 120×60 + Silla ergonómica + Acuario; no borra otras habitaciones)
     function loadHab3EmoPreset(replaceOnlyHab3 = true) {
       if (replaceOnlyHab3) {
         userFurniture = userFurniture.filter(it => getRoomForItem(it) !== 'hab3');
       }
       const items = [
-        { name: 'Cama Emo 150×190',      w: 150, h: 190, kind: 'emobed',      color: '#18181b', x: 5.93, y: 1.60, rot: 90 },
-        { name: 'Sillón Redondo Ø120',   w: 120, h: 120, kind: 'swivelchair', color: '#27272a', x: 4.20, y: 1.58, rot: 345 },
-        { name: 'Acuario 120×40',        w: 120, h: 40,  kind: 'aquarium',    color: '#0e7490', x: 5.65, y: 3.21, rot: 180 },
-        { name: 'Mesa Tocadiscos 80×45', w: 80,  h: 45,  kind: 'vinylstand',  color: '#18181b', x: 6.66, y: 2.86, rot: 90 }
+        { name: 'Cama Emo 150×190',     w: 150, h: 190, kind: 'emobed',        color: '#18181b', x: 5.93, y: 1.60, rot: 90 },
+        { name: 'Sillón Redondo Ø120',  w: 120, h: 120, kind: 'swivelchair',   color: '#27272a', x: 4.20, y: 1.58, rot: 345 },
+        { name: 'MITTZON Setup 120×60', w: 120, h: 60,  kind: 'mittzon_setup', color: '#e3c396', x: 5.42, y: 3.10, rot: 180, url: IKEA_MITTZON_URL },
+        { name: 'Silla ergonómica',     w: 60,  h: 60,  kind: 'chair',         color: '#334155', x: 5.42, y: 2.65, rot: 0 },
+        { name: 'Acuario 100×38',       w: 100, h: 38,  kind: 'aquarium',      color: '#0e7490', x: 6.67, y: 2.90, rot: 90 }
       ];
       items.forEach(item => addUserFurniture(item, item.x, item.y, item.rot, true));
       selectedFurnId = null;
