@@ -2389,13 +2389,17 @@
             <circle cx="0" cy="0" r="2.2" fill="#1e293b"/>`;
         } else if (item.kind === 'storagecab') {
           shape = `
-            <rect x="${(-hw).toFixed(1)}" y="${(-hh).toFixed(1)}" width="${wPx.toFixed(1)}" height="${hPx.toFixed(1)}" rx="2" fill="${item.color || '#94a3b8'}" stroke="#1e293b" stroke-width="1.3"/>
-            <rect x="${(-hw + 3).toFixed(1)}" y="${(-hh + 2.5).toFixed(1)}" width="${(wPx * 0.30).toFixed(1)}" height="${(hPx - 5).toFixed(1)}" rx="1" fill="#cbd5e1" stroke="#475569" stroke-width="0.7"/>
-            <rect x="${(-hw + 5 + wPx * 0.30).toFixed(1)}" y="${(-hh + 2.5).toFixed(1)}" width="${(wPx * 0.28).toFixed(1)}" height="${(hPx - 5).toFixed(1)}" rx="1" fill="#d6b58d" stroke="#785a3a" stroke-width="0.7"/>
-            <rect x="${(hw - 3 - wPx * 0.26).toFixed(1)}" y="${(-hh + 2.5).toFixed(1)}" width="${(wPx * 0.26).toFixed(1)}" height="${(hPx - 5).toFixed(1)}" rx="1" fill="#e2e8f0" stroke="#475569" stroke-width="0.7"/>
-            <line x1="0" y1="${(hh - 2.2).toFixed(1)}" x2="0" y2="${hh.toFixed(1)}" stroke="#0f172a" stroke-width="1.2"/>
-            <line x1="${(-hw + 6).toFixed(1)}" y1="${(hh - 1.4).toFixed(1)}" x2="${(-4).toFixed(1)}" y2="${(hh - 1.4).toFixed(1)}" stroke="#0f172a" stroke-width="1.2"/>
-            <line x1="4" y1="${(hh - 1.4).toFixed(1)}" x2="${(hw - 6).toFixed(1)}" y2="${(hh - 1.4).toFixed(1)}" stroke="#0f172a" stroke-width="1.2"/>`;
+            <rect x="${(-hw).toFixed(1)}" y="${(-hh).toFixed(1)}" width="${wPx.toFixed(1)}" height="${hPx.toFixed(1)}" rx="2.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.6"/>
+            <rect x="${(-hw + 2.2).toFixed(1)}" y="${(-hh + 2.2).toFixed(1)}" width="${(wPx - 4.4).toFixed(1)}" height="${(hPx - 4.4).toFixed(1)}" rx="1.6" fill="#94a3b8" stroke="#475569" stroke-width="0.8"/>
+            <g stroke="#64748b" stroke-width="0.6" stroke-opacity="0.7">
+              <line x1="${(-hw + 4).toFixed(1)}" y1="${(-hh * 0.42).toFixed(1)}" x2="${(hw - 4).toFixed(1)}" y2="${(-hh * 0.42).toFixed(1)}"/>
+              <line x1="${(-hw + 4).toFixed(1)}" y1="${(hh * 0.04).toFixed(1)}" x2="${(hw - 4).toFixed(1)}" y2="${(hh * 0.04).toFixed(1)}"/>
+              <line x1="${(-hw + 4).toFixed(1)}" y1="${(hh * 0.48).toFixed(1)}" x2="${(hw - 4).toFixed(1)}" y2="${(hh * 0.48).toFixed(1)}"/>
+            </g>
+            <!-- Doble puerta cerrada hermética + tiradores centrales -->
+            <line x1="0" y1="${(hh - 3.6).toFixed(1)}" x2="0" y2="${(hh + 0.6).toFixed(1)}" stroke="#0f172a" stroke-width="1.4"/>
+            <rect x="${(-5.2).toFixed(1)}" y="${(hh - 2.2).toFixed(1)}" width="3.4" height="2.4" rx="0.6" fill="#1e293b"/>
+            <rect x="${(1.8).toFixed(1)}" y="${(hh - 2.2).toFixed(1)}" width="3.4" height="2.4" rx="0.6" fill="#1e293b"/>`;
         } else if (item.kind === 'chair') {
           // Silla ergonómica de oficina: estrella 5 radios + asiento contorneado + respaldo curvo (-hh) + brazos
           const rStar = Math.min(hw, hh) * 0.96;
@@ -2766,7 +2770,7 @@
         userFurniture = userFurniture.filter(it => getRoomForItem(it) !== 'hab4');
       }
       const items = [
-        { name: 'Cama 105×190', w: 105, h: 190, kind: 'bed', color: '#f5d0c5', x: 6.35, y: 5.13, rot: 0 }
+        { name: 'Cama 105×190', w: 105, h: 190, kind: 'bed', color: '#f5d0c5', x: 6.35, y: 5.14, rot: 180 }
       ];
       items.forEach(item => addUserFurniture(item, item.x, item.y, item.rot, true));
       if (!deferSync) {
@@ -2784,7 +2788,7 @@
         { name: 'Mueble TV 160×42',           w: 160, h: 42,  kind: 'tvstand',       color: '#a8a29e', x: 2.66, y: 2.50, rot: 90 },
         { name: 'Rascador Gatos 60×55',       w: 60,  h: 55,  kind: 'cattree',       color: '#374151', x: 2.58, y: 1.33, rot: 90 },
         { name: 'Sofá Chaise Longue 250×160', w: 250, h: 160, kind: 'chaiselongue',  color: '#3f3f46', x: 0.86, y: 2.30, rot: 270 },
-        { name: 'Sillón Papasan Ø115',        w: 115, h: 115, kind: 'papasan',       color: '#64748b', x: 0.65, y: 4.45, rot: 315 },
+        { name: 'Sillón Papasan Ø115',        w: 115, h: 115, kind: 'papasan',       color: '#64748b', x: 0.65, y: 4.45, rot: 225 },
         { name: 'Setup Yahiza 140×60',        w: 140, h: 60,  kind: 'mittzon_setup', color: '#e3c396', x: 2.18, y: 5.80, rot: 180, url: IKEA_MITTZON_URL },
         { name: 'Silla ergonómica',           w: 60,  h: 60,  kind: 'chair',         color: '#334155', x: 2.18, y: 5.34, rot: 0 },
         { name: 'Lámpara Pie Cálida Ø38',     w: 38,  h: 38,  kind: 'floorlamp',     color: '#fbbf24', x: 2.66, y: 4.58, rot: 0 },
@@ -4426,63 +4430,62 @@
         lampLight.userData = { nightIntensity: 1.05, dayIntensity: 0.35 };
         g.add(lampLight);
       } else if (kind === 'storagecab') {
-        // Armario trastero / lavadero (~1.85 m alto): puertas bajas cerradas + estantería superior abierta con cajas, cestas y detergentes
-        const h = 1.85, lowH = 0.94;
-        const frameMat = new THREE.MeshStandardMaterial({ color: colHex, roughness: 0.62 });
-        const doorMat = new THREE.MeshStandardMaterial({ color: colHex.clone().multiplyScalar(0.86), roughness: 0.56 });
-        const shelfWoodMat = new THREE.MeshStandardMaterial({ color: 0xb99672, roughness: 0.68 });
-        const handleMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.4, metalness: 0.5 });
+        // Armario trastero 100% CERRADO de plástico/resina exterior impermeable (estilo Keter, ~1.84 m alto) con patas elevadas, puertas dobles completas y tapa ligeramente inclinada
+        const footH = 0.08, bodyH = 1.68, topY = footH + bodyH;
+        const resinLight = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.36, metalness: 0.04 });
+        const resinDark  = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.38, metalness: 0.06 });
+        const resinRib   = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.38, metalness: 0.04 });
+        const handleMat  = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.34, metalness: 0.12 });
+        const lockMetal  = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25, metalness: 0.8 });
 
-        // Laterales, trasera (-Z) y baldas horizontales
-        [-wM / 2 + 0.016, wM / 2 - 0.016].forEach(sx => {
-          const side = new THREE.Mesh(new THREE.BoxGeometry(0.032, h, dM), frameMat);
-          side.position.set(sx, h / 2, 0); side.castShadow = true; side.receiveShadow = true; g.add(side);
+        // 4 patas gruesas elevadas de plástico negro/antracita (aisladas del agua y humedad)
+        [[-wM / 2 + 0.075, -dM / 2 + 0.065], [wM / 2 - 0.075, -dM / 2 + 0.065], [-wM / 2 + 0.075, dM / 2 - 0.065], [wM / 2 - 0.075, dM / 2 - 0.065]].forEach(([fx, fz]) => {
+          const ft = new THREE.Mesh(new THREE.BoxGeometry(0.085, footH, 0.085), handleMat);
+          ft.position.set(fx, footH / 2, fz); ft.castShadow = true; ft.receiveShadow = true; g.add(ft);
         });
-        const back = new THREE.Mesh(new THREE.BoxGeometry(wM - 0.02, h, 0.018), doorMat);
-        back.position.set(0, h / 2, -dM / 2 + 0.009); g.add(back);
-        [0.03, lowH, 1.30, 1.62, h - 0.014].forEach((sy, idx) => {
-          const sh = new THREE.Mesh(new THREE.BoxGeometry(wM - 0.032, 0.026, dM - 0.016), idx === 0 || idx === 4 ? frameMat : shelfWoodMat);
-          sh.position.set(0, sy, 0.004); sh.castShadow = true; sh.receiveShadow = true; g.add(sh);
+        // Base inferior hermética de resina oscura
+        const baseTray = new THREE.Mesh(new THREE.BoxGeometry(wM, 0.045, dM), resinDark);
+        baseTray.position.y = footH + 0.0225; baseTray.castShadow = true; baseTray.receiveShadow = true; g.add(baseTray);
+
+        // Cuerpo principal 100% cerrado en resina gris claro + cantos/pilares laterales oscuros
+        const body = new THREE.Mesh(new THREE.BoxGeometry(wM - 0.024, bodyH - 0.045, dM - 0.024), resinLight);
+        body.position.set(0, footH + 0.045 + (bodyH - 0.045) / 2, -0.008);
+        body.castShadow = true; body.receiveShadow = true; g.add(body);
+        [-wM / 2 + 0.022, wM / 2 - 0.022].forEach(sx => {
+          const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.044, bodyH - 0.04, dM), resinDark);
+          pillar.position.set(sx, footH + 0.04 + (bodyH - 0.04) / 2, 0);
+          pillar.castShadow = true; pillar.receiveShadow = true; g.add(pillar);
         });
-        // Puertas dobles inferiores (+Z) con tiradores negros
-        const doorW = (wM - 0.052) / 2;
+
+        // Puertas dobles 100% cerradas de altura completa (+Z) con nervaduras verticales de resina y tiradores centrales con porta-candado
+        const doorW = (wM - 0.096) / 2, doorH = bodyH - 0.085, doorY = footH + 0.058 + doorH / 2;
         [-1, 1].forEach(sideSign => {
-          const dr = new THREE.Mesh(new THREE.BoxGeometry(doorW - 0.006, lowH - 0.044, 0.020), doorMat);
-          dr.position.set(sideSign * (doorW / 2 + 0.002), 0.043 + (lowH - 0.044) / 2, dM / 2 - 0.010);
-          dr.castShadow = true; dr.receiveShadow = true; g.add(dr);
-          const hdl = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.14, 0.022), handleMat);
-          hdl.position.set(sideSign * 0.032, lowH - 0.18, dM / 2 + 0.010); g.add(hdl);
+          const dx = sideSign * (doorW / 2 + 0.004);
+          const dr = new THREE.Mesh(new THREE.BoxGeometry(doorW - 0.006, doorH, 0.024), resinLight);
+          dr.position.set(dx, doorY, dM / 2 - 0.012); dr.castShadow = true; dr.receiveShadow = true; g.add(dr);
+          // Marco perimetral oscuro sutil + nervaduras verticales de polipropileno moldeado
+          const innerPnl = new THREE.Mesh(new THREE.BoxGeometry(doorW - 0.056, doorH - 0.08, 0.008), resinRib);
+          innerPnl.position.set(dx, doorY, dM / 2 - 0.002); g.add(innerPnl);
+          for (let rIdx = -1; rIdx <= 1; rIdx++) {
+            const rib = new THREE.Mesh(new THREE.BoxGeometry(0.012, doorH - 0.12, 0.010), resinLight);
+            rib.position.set(dx + rIdx * (doorW * 0.24), doorY, dM / 2 + 0.001); g.add(rib);
+          }
+          // Tirador vertical ergonómico de resina antracita en el centro
+          const hdl = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.24, 0.028), handleMat);
+          hdl.position.set(sideSign * 0.036, footH + bodyH * 0.56, dM / 2 + 0.012); hdl.castShadow = true; g.add(hdl);
         });
+        // Junta estanca central + anilla metálica porta-candado
+        const seam = new THREE.Mesh(new THREE.BoxGeometry(0.010, doorH, 0.028), resinDark);
+        seam.position.set(0, doorY, dM / 2 - 0.008); g.add(seam);
+        const hasp = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.004, 6, 12), lockMetal);
+        hasp.position.set(0, footH + bodyH * 0.56, dM / 2 + 0.018); g.add(hasp);
 
-        // Contenido organizado en baldas superiores (cajas kraft, cesta tejida, botellas de detergente y toallas)
-        const boxKraft = new THREE.MeshStandardMaterial({ color: 0xc8a477, roughness: 0.85 });
-        const boxLinen = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.88 });
-        const boxSlate = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.82 });
-        const detBlue = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 });
-        const detWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.38 });
-        // Balda 1 (y=0.953): caja gris + caja lino + botellas detergente
-        const b1 = new THREE.Mesh(new THREE.BoxGeometry(wM * 0.32, 0.24, dM * 0.76), boxSlate);
-        b1.position.set(-wM * 0.28, lowH + 0.133, 0.01); b1.castShadow = true; g.add(b1);
-        const b2 = new THREE.Mesh(new THREE.BoxGeometry(wM * 0.26, 0.22, dM * 0.72), boxLinen);
-        b2.position.set(wM * 0.04, lowH + 0.123, 0.01); b2.castShadow = true; g.add(b2);
-        const jug1 = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.24, 0.08), detBlue);
-        jug1.position.set(wM * 0.28, lowH + 0.133, 0.03); jug1.castShadow = true; g.add(jug1);
-        const jug2 = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.046, 0.22, 10), detWhite);
-        jug2.position.set(wM * 0.39, lowH + 0.123, -0.02); g.add(jug2);
-        // Balda 2 (y=1.313): 2 cajas kraft + toallas dobladas
-        const k1 = new THREE.Mesh(new THREE.BoxGeometry(wM * 0.34, 0.22, dM * 0.78), boxKraft);
-        k1.position.set(-wM * 0.26, 1.313 + 0.11, 0.01); k1.castShadow = true; g.add(k1);
-        const k2 = new THREE.Mesh(new THREE.BoxGeometry(wM * 0.28, 0.20, dM * 0.74), boxKraft);
-        k2.position.set(wM * 0.08, 1.313 + 0.10, 0.01); k2.castShadow = true; g.add(k2);
-        [0, 0.048, 0.096].forEach((ty, ti) => {
-          const tw = new THREE.Mesh(new THREE.BoxGeometry(wM * 0.20, 0.042, dM * 0.64), new THREE.MeshStandardMaterial({ color: ti === 1 ? 0xd6d3d1 : 0xf1f5f9, roughness: 0.92 }));
-          tw.position.set(wM * 0.34, 1.335 + ty, 0.01); g.add(tw);
-        });
-        // Balda 3 (y=1.633): 3 cajas almacenaje uniformes
-        [-wM * 0.30, 0, wM * 0.30].forEach((bx, bi) => {
-          const bTop = new THREE.Mesh(new THREE.BoxGeometry(wM * 0.26, 0.17, dM * 0.74), bi === 1 ? boxKraft : boxLinen);
-          bTop.position.set(bx, 1.633 + 0.085, 0.01); bTop.castShadow = true; g.add(bTop);
-        });
+        // Tapa superior impermeable volada y ligeramente inclinada hacia el frente (+Z) para evacuar agua de lluvia
+        const lidRim = new THREE.Mesh(new THREE.BoxGeometry(wM + 0.036, 0.044, dM + 0.036), resinDark);
+        lidRim.position.set(0, topY + 0.022, 0.004); lidRim.castShadow = true; lidRim.receiveShadow = true; g.add(lidRim);
+        const lidCap = new THREE.Mesh(new THREE.BoxGeometry(wM + 0.028, 0.034, dM + 0.028), resinDark);
+        lidCap.position.set(0, topY + 0.052, 0.002); lidCap.rotation.x = 0.045;
+        lidCap.castShadow = true; lidCap.receiveShadow = true; g.add(lidCap);
       } else if (kind === 'lowbed') {
         // Plataforma ultra-baja estilo japonés/Pinterest (~0.13 m) con huecos de libros y colchón bajo (~0.26 m)
         const walnutMat = new THREE.MeshStandardMaterial({ color: 0x7c5436, roughness: 0.68 });
