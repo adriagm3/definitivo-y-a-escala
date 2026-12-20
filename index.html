@@ -533,8 +533,31 @@
                   <ellipse cx="30" cy="716" rx="9" ry="11" fill="#f8fafc"/>
                 </g>
 
-                <!-- Bajante en esquina interior Este del Patio Trasero -->
+                <!-- Patio Trasero: bajante + palmeras compactas, macetas verdes y lucecitas cálidas -->
                 <circle cx="92" cy="749" r="3.2" fill="#475569" stroke="#1e293b" stroke-width="0.8"/>
+                <g opacity="0.92">
+                  <!-- Palmeras compactas (NO, SO, centro-Oeste, SE) -->
+                  <circle cx="11" cy="754.5" r="7.2" fill="#2f6f3e" stroke="#1e4620" stroke-width="0.7"/>
+                  <circle cx="11" cy="754.5" r="3.2" fill="#4d8b55"/>
+                  <circle cx="19" cy="772" r="6.2" fill="#357a44" stroke="#1e4620" stroke-width="0.7"/>
+                  <circle cx="19" cy="772" r="2.6" fill="#5da65e"/>
+                  <circle cx="42" cy="773" r="5.5" fill="#2f6f3e" stroke="#1e4620" stroke-width="0.7"/>
+                  <circle cx="87" cy="772" r="6.6" fill="#357a44" stroke="#1e4620" stroke-width="0.7"/>
+                  <circle cx="87" cy="772" r="2.8" fill="#5da65e"/>
+                  <!-- Macetas y helechos más bajos -->
+                  <circle cx="8" cy="773" r="3.6" fill="#559c54" stroke="#2f6f3e" stroke-width="0.6"/>
+                  <circle cx="29" cy="756" r="4.0" fill="#4d8b55" stroke="#2f6f3e" stroke-width="0.6"/>
+                  <circle cx="31" cy="774" r="3.6" fill="#68ad60" stroke="#2f6f3e" stroke-width="0.6"/>
+                  <circle cx="58" cy="774" r="3.8" fill="#4d8b55" stroke="#2f6f3e" stroke-width="0.6"/>
+                  <circle cx="72.5" cy="774" r="3.4" fill="#68ad60" stroke="#2f6f3e" stroke-width="0.6"/>
+                  <!-- Lucecitas cálidas bordeando el peto -->
+                  <g fill="#fbbf24" stroke="#d97706" stroke-width="0.35">
+                    <circle cx="5" cy="763" r="1.2"/><circle cx="14" cy="777.5" r="1.2"/>
+                    <circle cx="28" cy="777.5" r="1.2"/><circle cx="44" cy="777.5" r="1.2"/>
+                    <circle cx="60" cy="777.5" r="1.2"/><circle cx="76" cy="777.5" r="1.2"/>
+                    <circle cx="91" cy="777.5" r="1.2"/>
+                  </g>
+                </g>
 
                 <!-- Habitación 2: Armario empotrado pared oeste (0,70 m fondo -> cara frontal en x=1,65 m / 90,75 px; deja 2,90 m hasta pared Este) -->
                 <g class="furniture-fill" fill="#ffffff" stroke="#475569" stroke-width="1">
@@ -1846,7 +1869,7 @@
         { name: "Cama 200×105", w: 105, h: 200, kind: "bed", color: "#bfdbfe" }
       ],
       setups: [
-        { name: "MITTZON Setup 140×60", w: 140, h: 60, kind: "mittzon_setup", color: "#e3c396", url: IKEA_MITTZON_URL },
+        { name: "MITTZON Setup 120×60", w: 120, h: 60, kind: "mittzon_setup", color: "#e3c396", url: IKEA_MITTZON_URL },
         { name: "Setup 140×70", w: 140, h: 70, kind: "setup", color: "#334155" },
         { name: "Setup 160×80", w: 160, h: 80, kind: "setup", color: "#1e293b" },
         { name: "Setup 120×65", w: 120, h: 65, kind: "setup", color: "#475569" },
@@ -1877,8 +1900,8 @@
     function getDefaultHab1Furniture() {
       return [
         { name: 'Low-Bed 200×105',      w: 105, h: 200, kind: 'lowbed',        color: '#d6c7b2', x: 1.98, y: 11.63, rot: 270 },
-        { name: 'MITTZON Setup 140×60', w: 140, h: 60,  kind: 'mittzon_setup', color: '#e3c396', x: 2.72, y: 12.79, rot: 90, url: IKEA_MITTZON_URL },
-        { name: 'Silla ergonómica',     w: 60,  h: 60,  kind: 'chair',         color: '#334155', x: 2.10, y: 12.79, rot: 270 },
+        { name: 'MITTZON Setup 120×60', w: 120, h: 60,  kind: 'mittzon_setup', color: '#e3c396', x: 2.72, y: 12.86, rot: 90, url: IKEA_MITTZON_URL },
+        { name: 'Silla ergonómica',     w: 60,  h: 60,  kind: 'chair',         color: '#334155', x: 2.10, y: 12.86, rot: 270 },
         { name: 'Espejo Joyero 42×35',  w: 42,  h: 35,  kind: 'jewelrymirror', color: '#cbd5e1', x: 1.16, y: 12.50, rot: 270 },
         { name: 'Ventilador Torre Ø30', w: 30,  h: 30,  kind: 'towerfan',      color: '#334155', x: 2.22, y: 13.32, rot: 180 }
       ];
@@ -3672,46 +3695,51 @@
         const pR = mkPlumpPillow3D(Math.min(0.38, seatW * 0.54), 0.36, 0.12, new THREE.MeshStandardMaterial({ map: tex.pilCream, roughness: 0.86 }));
         pR.position.set(xR - armW - Math.min(0.22, seatW * 0.32), 0.56, zBack + 0.33); pR.rotation.set(-0.22, -0.46, -0.10); g.add(pR);
       } else if (kind === 'lowbed') {
+        // Plataforma ultra-baja estilo japonés/Pinterest (~0.13 m) con huecos de libros y colchón bajo (~0.26 m)
         const walnutMat = new THREE.MeshStandardMaterial({ color: 0x7c5436, roughness: 0.68 });
         const oakTrim = new THREE.MeshStandardMaterial({ color: 0x9b6e47, roughness: 0.62 });
-        const platH = 0.22;
-        const plinth = new THREE.Mesh(new THREE.BoxGeometry(wM, 0.035, dM), walnutMat);
-        plinth.position.y = 0.0175; plinth.castShadow = true; plinth.receiveShadow = true; g.add(plinth);
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(wM, 0.030, dM), oakTrim);
-        deck.position.y = platH - 0.015; deck.castShadow = true; deck.receiveShadow = true; g.add(deck);
-        const core = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.25, wM - 0.26), platH - 0.065, dM - 0.04), walnutMat);
-        core.position.y = 0.035 + (platH - 0.065) / 2; g.add(core);
+        const platH = 0.13, plinthH = 0.022, deckH = 0.020, cubbyH = platH - plinthH - deckH;
+        const plinth = new THREE.Mesh(new THREE.BoxGeometry(wM, plinthH, dM), walnutMat);
+        plinth.position.y = plinthH / 2; plinth.castShadow = true; plinth.receiveShadow = true; g.add(plinth);
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(wM, deckH, dM), oakTrim);
+        deck.position.y = platH - deckH / 2; deck.castShadow = true; deck.receiveShadow = true; g.add(deck);
+        const core = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.25, wM - 0.26), cubbyH, dM - 0.04), walnutMat);
+        core.position.y = plinthH + cubbyH / 2; g.add(core);
         const bookCols = [0xc2410c, 0x3f6212, 0x1d4ed8, 0xd97706, 0x7c2d12, 0x0f766e, 0x9f1239, 0x475569];
         const nBays = 4, bayLen = (dM - 0.08) / nBays;
         for (let i = 0; i <= nBays; i++) {
           const bz = -dM / 2 + 0.04 + i * bayLen;
-          const div = new THREE.Mesh(new THREE.BoxGeometry(wM - 0.01, platH - 0.065, 0.022), walnutMat);
-          div.position.set(0, 0.035 + (platH - 0.065) / 2, bz); g.add(div);
+          const div = new THREE.Mesh(new THREE.BoxGeometry(wM - 0.01, cubbyH, 0.020), walnutMat);
+          div.position.set(0, plinthH + cubbyH / 2, bz); g.add(div);
         }
         [-1, 1].forEach(side => {
           for (let b = 0; b < nBays; b++) {
-            const bz0 = -dM / 2 + 0.07 + b * bayLen;
-            for (let k = 0; k < 5; k++) {
-              const bkH = 0.11 + ((b * 3 + k) % 4) * 0.011;
-              const bkT = 0.026 + (k % 2) * 0.008;
-              const bk = new THREE.Mesh(new THREE.BoxGeometry(0.11, bkH, bkT), new THREE.MeshStandardMaterial({ color: bookCols[(b * 5 + k + (side > 0 ? 2 : 0)) % bookCols.length], roughness: 0.78 }));
-              bk.position.set(side * (wM / 2 - 0.068), 0.035 + bkH / 2, bz0 + 0.03 + k * 0.055);
-              g.add(bk);
+            const bz0 = -dM / 2 + 0.065 + b * bayLen;
+            // Libros tumbados/compactos en nichos bajos bajo la plataforma
+            for (let stack = 0; stack < 2; stack++) {
+              const stackZ = bz0 + 0.10 + stack * 0.20;
+              for (let lvl = 0; lvl < 3; lvl++) {
+                const bkT = 0.021 + ((b + stack + lvl) % 2) * 0.005;
+                const bkL = 0.15 + ((b * 2 + lvl) % 3) * 0.014;
+                const bk = new THREE.Mesh(new THREE.BoxGeometry(0.115, bkT, bkL), new THREE.MeshStandardMaterial({ color: bookCols[(b * 4 + stack * 2 + lvl + (side > 0 ? 3 : 0)) % bookCols.length], roughness: 0.78 }));
+                bk.position.set(side * (wM / 2 - 0.065), plinthH + 0.012 + lvl * 0.025, stackZ);
+                g.add(bk);
+              }
             }
           }
         });
-        const matW = wM - 0.08, matD = dM - 0.08;
-        const mat = new THREE.Mesh(new THREE.BoxGeometry(matW, 0.15, matD), new THREE.MeshStandardMaterial({ color: 0xf5f0e6, roughness: 0.92 }));
-        mat.position.set(0, platH + 0.075, 0); mat.castShadow = true; mat.receiveShadow = true; g.add(mat);
+        const matW = wM - 0.08, matD = dM - 0.08, matH = 0.13;
+        const mat = new THREE.Mesh(new THREE.BoxGeometry(matW, matH, matD), new THREE.MeshStandardMaterial({ color: 0xf5f0e6, roughness: 0.92 }));
+        mat.position.set(0, platH + matH / 2, 0); mat.castShadow = true; mat.receiveShadow = true; g.add(mat);
         const duvetLen = matD * 0.68;
-        const duvet = new THREE.Mesh(new THREE.BoxGeometry(matW + 0.03, 0.065, duvetLen), new THREE.MeshStandardMaterial({ color: 0x8fa382, roughness: 0.9 }));
-        duvet.position.set(0, platH + 0.165, matD / 2 - duvetLen / 2 + 0.01); duvet.castShadow = true; g.add(duvet);
-        const fold = new THREE.Mesh(new THREE.BoxGeometry(matW + 0.035, 0.072, 0.15), new THREE.MeshStandardMaterial({ color: 0xfaf6ee, roughness: 0.88 }));
-        fold.position.set(0, platH + 0.168, matD / 2 - duvetLen - 0.01); g.add(fold);
-        const pBack = new THREE.Mesh(new THREE.BoxGeometry(Math.min(0.68, matW * 0.74), 0.12, 0.34), new THREE.MeshStandardMaterial({ color: 0xfaf6ee, roughness: 0.9 }));
-        pBack.position.set(-0.04, platH + 0.21, -matD / 2 + 0.22); pBack.rotation.x = 0.14; pBack.castShadow = true; g.add(pBack);
-        const pFront = new THREE.Mesh(new THREE.BoxGeometry(Math.min(0.46, matW * 0.50), 0.10, 0.24), new THREE.MeshStandardMaterial({ color: 0xc88a65, roughness: 0.88 }));
-        pFront.position.set(0.10, platH + 0.21, -matD / 2 + 0.38); pFront.rotation.set(0.22, -0.15, 0); pFront.castShadow = true; g.add(pFront);
+        const duvet = new THREE.Mesh(new THREE.BoxGeometry(matW + 0.03, 0.042, duvetLen), new THREE.MeshStandardMaterial({ color: 0x8fa382, roughness: 0.9 }));
+        duvet.position.set(0, platH + matH + 0.014, matD / 2 - duvetLen / 2 + 0.01); duvet.castShadow = true; g.add(duvet);
+        const fold = new THREE.Mesh(new THREE.BoxGeometry(matW + 0.035, 0.048, 0.14), new THREE.MeshStandardMaterial({ color: 0xfaf6ee, roughness: 0.88 }));
+        fold.position.set(0, platH + matH + 0.016, matD / 2 - duvetLen - 0.01); g.add(fold);
+        const pBack = new THREE.Mesh(new THREE.BoxGeometry(Math.min(0.68, matW * 0.74), 0.09, 0.32), new THREE.MeshStandardMaterial({ color: 0xfaf6ee, roughness: 0.9 }));
+        pBack.position.set(-0.04, platH + matH + 0.046, -matD / 2 + 0.21); pBack.rotation.x = 0.12; pBack.castShadow = true; g.add(pBack);
+        const pFront = new THREE.Mesh(new THREE.BoxGeometry(Math.min(0.46, matW * 0.50), 0.075, 0.23), new THREE.MeshStandardMaterial({ color: 0xc88a65, roughness: 0.88 }));
+        pFront.position.set(0.10, platH + matH + 0.044, -matD / 2 + 0.36); pFront.rotation.set(0.20, -0.15, 0); pFront.castShadow = true; g.add(pFront);
       } else if (kind === 'mittzon_setup') {
         const h = 0.74;
         const birchMat = new THREE.MeshStandardMaterial({ color: colHex, roughness: 0.56 });
@@ -4683,6 +4711,55 @@
         adriaDecor3D.add(westDecor);
         tallFixtureRecords3D.push({ mesh: westDecor, mode: 'hide-on-wall-cut', room: 'hab1', wallNormal: [-1, 0] });
 
+        // Bandera Non-Binary Pride en la pared Este justo detrás del MITTZON Setup 120×60 (z=12.86, y=1.38..2.10 m)
+        const nbFlagTex = mkTex((ctx, S) => {
+          const stripes = ['#FCF434', '#FFFFFF', '#9C59D1', '#2C2C2C'];
+          const sh = S / 4;
+          stripes.forEach((col, i) => {
+            ctx.fillStyle = col;
+            ctx.fillRect(0, i * sh, S, sh + 1);
+          });
+          // Pliegues suaves de tela colgante
+          for (let x = 0; x < S; x += 2) {
+            const wave = Math.sin(x * 0.055) * 0.5 + Math.sin(x * 0.13 + 1.1) * 0.3;
+            ctx.fillStyle = wave > 0
+              ? `rgba(255,255,255,${(wave * 0.065).toFixed(3)})`
+              : `rgba(0,0,0,${(-wave * 0.085).toFixed(3)})`;
+            ctx.fillRect(x, 0, 2, S);
+          }
+          // Dobladillo fino perimetral
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.22)';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(2, 2, S - 4, S - 4);
+        }, 1, 1, 256);
+        const nbFlagGroup = new THREE.Group();
+        const nbW = 1.15, nbH = 0.72;
+        const nbCloth = new THREE.Mesh(
+          new THREE.PlaneGeometry(nbW, nbH, 10, 4),
+          new THREE.MeshStandardMaterial({ map: nbFlagTex, roughness: 0.82, side: THREE.DoubleSide })
+        );
+        // Sutil ondulación 3D de tela colgante
+        const fPos = nbCloth.geometry.attributes.position;
+        for (let i = 0; i < fPos.count; i++) {
+          const fx = fPos.getX(i), fy = fPos.getY(i);
+          const sag = (nbH / 2 - fy) / nbH;
+          fPos.setZ(i, Math.sin(fx * 7.5) * 0.005 * sag);
+        }
+        fPos.needsUpdate = true;
+        nbCloth.geometry.computeVertexNormals();
+        nbFlagGroup.add(nbCloth);
+        // 4 chinchetas / ojales metálicos en las esquinas
+        const tackMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.75, roughness: 0.28 });
+        [[-nbW/2 + 0.03, nbH/2 - 0.03], [nbW/2 - 0.03, nbH/2 - 0.03], [-nbW/2 + 0.03, -nbH/2 + 0.03], [nbW/2 - 0.03, -nbH/2 + 0.03]].forEach(([tx, ty]) => {
+          const tack = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.008, 8), tackMat);
+          tack.rotation.x = Math.PI / 2; tack.position.set(tx, ty, 0.005); nbFlagGroup.add(tack);
+        });
+        // A ras de la cara interior de la pared Este (muro x=3.05 t=0.12 -> cara interior 2.990) mirando al Oeste (-X)
+        nbFlagGroup.position.set(2.984, 1.74, 12.86);
+        nbFlagGroup.rotation.y = -Math.PI / 2;
+        adriaDecor3D.add(nbFlagGroup);
+        tallFixtureRecords3D.push({ mesh: nbFlagGroup, mode: 'hide-on-wall-cut', room: 'hab1', wallNormal: [1, 0] });
+
         const adriaWarmLight = new THREE.PointLight(0xffb84d, 0.95, 3.4);
         adriaWarmLight.position.set(1.75, 1.78, 11.65);
         adriaDecor3D.add(adriaWarmLight);
@@ -4801,11 +4878,150 @@
         bowl.position.set(0.55, 0.20, 13.02); g.add(bowl);
       });
 
-      // Patio Trasero: bajante junto a fachada 2.25 m de Hab. 1/Aseo (recortado a 2.22 m)
+      // Patio Trasero: bajante + oasis de palmeras compactas, macetas verdes y lucecitas cálidas
       addFixtureGroup(['patio_trasero'], ['hab1'], g => {
         const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.22, 12), sharedMats3D.metal);
         pipe.position.set(1.67, 1.11, 13.62); g.add(pipe);
         tallFixtureRecords3D.push({ mesh: pipe, fullH: 2.22, fullY: 1.11, mode: 'scale', room: 'patio_trasero', hideOnHab1SouthCut: true });
+
+        const patioDecor3D = new THREE.Group();
+        const potTerra = new THREE.MeshStandardMaterial({ color: 0xb85d3b, roughness: 0.82 });
+        const potCream = new THREE.MeshStandardMaterial({ color: 0xe7dfd2, roughness: 0.72 });
+        const potCharc = new THREE.MeshStandardMaterial({ color: 0x3b3f46, roughness: 0.76 });
+        const soilMat = new THREE.MeshStandardMaterial({ color: 0x2e2118, roughness: 0.95 });
+        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b5139, roughness: 0.88 });
+        const frondMats = [
+          new THREE.MeshStandardMaterial({ color: 0x2d6a3e, roughness: 0.74, side: THREE.DoubleSide }),
+          new THREE.MeshStandardMaterial({ color: 0x3f8448, roughness: 0.72, side: THREE.DoubleSide }),
+          new THREE.MeshStandardMaterial({ color: 0x569c52, roughness: 0.74, side: THREE.DoubleSide })
+        ];
+
+        function buildCompactPalm(px, pz, totalH, potR, potMat, nStems = 2) {
+          const pg = new THREE.Group();
+          pg.position.set(px, 0, pz);
+          const potH = Math.min(0.28, totalH * 0.24);
+          const pot = new THREE.Mesh(new THREE.CylinderGeometry(potR, potR * 0.76, potH, 12), potMat);
+          pot.position.y = potH / 2; pot.castShadow = true; pot.receiveShadow = true; pg.add(pot);
+          const rim = new THREE.Mesh(new THREE.CylinderGeometry(potR * 1.07, potR * 1.03, 0.025, 12), potMat);
+          rim.position.y = potH - 0.012; pg.add(rim);
+          const soil = new THREE.Mesh(new THREE.CylinderGeometry(potR * 0.92, potR * 0.92, 0.015, 10), soilMat);
+          soil.position.y = potH - 0.008; pg.add(soil);
+
+          for (let s = 0; s < nStems; s++) {
+            const stemH = (totalH - potH) * (s === 0 ? 0.68 : 0.50);
+            const leanAng = s * 2.2 + px * 3.1;
+            const leanR = s === 0 ? 0.03 : 0.065;
+            const topPt = new THREE.Vector3(Math.cos(leanAng) * leanR, potH + stemH, Math.sin(leanAng) * leanR);
+            const stemCurve = new THREE.CatmullRomCurve3([
+              new THREE.Vector3(Math.cos(leanAng) * 0.015, potH - 0.01, Math.sin(leanAng) * 0.015),
+              new THREE.Vector3(Math.cos(leanAng) * leanR * 0.6, potH + stemH * 0.55, Math.sin(leanAng) * leanR * 0.6),
+              topPt
+            ]);
+            const stem = new THREE.Mesh(new THREE.TubeGeometry(stemCurve, 8, s === 0 ? 0.018 : 0.013, 6, false), trunkMat);
+            stem.castShadow = true; pg.add(stem);
+
+            // Hojas arqueadas de palmera (frondas compactas)
+            const nFronds = s === 0 ? 7 : 5;
+            for (let f = 0; f < nFronds; f++) {
+              const ang = (f / nFronds) * Math.PI * 2 + s * 0.5 + px;
+              const fLen = (s === 0 ? 0.34 : 0.25) * (0.88 + (f % 3) * 0.09);
+              const fRise = (s === 0 ? 0.22 : 0.16) * (0.85 + (f % 2) * 0.2);
+              const fm = frondMats[(f + s) % frondMats.length];
+              const fc = new THREE.CatmullRomCurve3([
+                topPt.clone(),
+                new THREE.Vector3(topPt.x + Math.cos(ang) * fLen * 0.55, topPt.y + fRise, topPt.z + Math.sin(ang) * fLen * 0.55),
+                new THREE.Vector3(topPt.x + Math.cos(ang) * fLen, topPt.y + fRise * 0.32, topPt.z + Math.sin(ang) * fLen)
+              ]);
+              pg.add(new THREE.Mesh(new THREE.TubeGeometry(fc, 6, 0.005, 4, false), frondMats[0]));
+              // Láminas foliares a lo largo de la fronda
+              for (let k = 1; k <= 4; k++) {
+                const pt = fc.getPoint(k / 4.3);
+                const bladeW = 0.085 * (1 - Math.abs(k - 2.3) * 0.24);
+                const blade = new THREE.Mesh(new THREE.BoxGeometry(bladeW, 0.008, 0.055), fm);
+                blade.position.copy(pt);
+                blade.rotation.set(0.28 + k * 0.08, -ang + Math.PI / 2, 0);
+                blade.castShadow = true; pg.add(blade);
+              }
+            }
+          }
+          patioDecor3D.add(pg);
+        }
+
+        function buildPottedPlant(px, pz, totalH, potR, potMat) {
+          const pg = new THREE.Group();
+          pg.position.set(px, 0, pz);
+          const potH = Math.min(0.20, totalH * 0.42);
+          const pot = new THREE.Mesh(new THREE.CylinderGeometry(potR, potR * 0.78, potH, 10), potMat);
+          pot.position.y = potH / 2; pot.castShadow = true; pot.receiveShadow = true; pg.add(pot);
+          const soil = new THREE.Mesh(new THREE.CylinderGeometry(potR * 0.90, potR * 0.90, 0.012, 8), soilMat);
+          soil.position.y = potH - 0.006; pg.add(soil);
+          const foliageH = totalH - potH;
+          for (let i = 0; i < 8; i++) {
+            const ang = (i / 8) * Math.PI * 2 + px * 2.5;
+            const rad = potR * (0.65 + (i % 3) * 0.35);
+            const lf = new THREE.Mesh(new THREE.SphereGeometry(0.068 + (i % 2) * 0.022, 7, 5), frondMats[i % frondMats.length]);
+            lf.scale.set(1.25, 0.55, 0.85);
+            lf.position.set(Math.cos(ang) * rad, potH + foliageH * (0.42 + (i % 3) * 0.24), Math.sin(ang) * rad);
+            lf.rotation.set(0.2, -ang, 0.15);
+            lf.castShadow = true; pg.add(lf);
+          }
+          patioDecor3D.add(pg);
+        }
+
+        // 4 palmeras compactas (0.90 m .. 1.24 m; enmarcan el patio sin tapar el centro de Hab. 1)
+        buildCompactPalm(0.20, 13.72, 1.24, 0.125, potTerra, 3);
+        buildCompactPalm(0.34, 14.04, 1.06, 0.110, potCream, 2);
+        buildCompactPalm(0.76, 14.06, 0.90, 0.105, potCharc, 2);
+        buildCompactPalm(1.56, 14.03, 1.16, 0.115, potTerra, 2);
+
+        // 5 macetas verdes / helechos frondosos (0.38..0.52 m)
+        buildPottedPlant(0.14, 14.06, 0.42, 0.085, potCream);
+        buildPottedPlant(0.52, 13.74, 0.50, 0.095, potTerra);
+        buildPottedPlant(0.56, 14.08, 0.44, 0.080, potCream);
+        buildPottedPlant(1.06, 14.07, 0.46, 0.090, potTerra);
+        buildPottedPlant(1.32, 14.08, 0.38, 0.080, potCharc);
+
+        // Lucecitas cálidas bordeando el peto y entre las palmeras
+        const pWireMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.82 });
+        const pBulbMat = trackEmissive(new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xfbbf24, roughness: 0.28 }), 1.95, 0.58);
+        furnEmissiveMats3D.push(pBulbMat);
+
+        function addPatioGarland(pts, nBulbs) {
+          const curve = new THREE.CatmullRomCurve3(pts);
+          patioDecor3D.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.0032, 5, false), pWireMat));
+          for (let i = 1; i <= nBulbs; i++) {
+            const p = curve.getPoint(i / (nBulbs + 1));
+            const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), pBulbMat);
+            bulb.position.copy(p);
+            patioDecor3D.add(bulb);
+          }
+        }
+        // Guirnalda principal a lo largo del peto Oeste + Sur
+        addPatioGarland([
+          new THREE.Vector3(0.09, 1.08, 13.58),
+          new THREE.Vector3(0.09, 0.94, 13.86),
+          new THREE.Vector3(0.10, 1.06, 14.11),
+          new THREE.Vector3(0.50, 0.92, 14.11),
+          new THREE.Vector3(0.92, 1.04, 14.11),
+          new THREE.Vector3(1.34, 0.92, 14.11),
+          new THREE.Vector3(1.69, 1.08, 14.11)
+        ], 14);
+        // Segunda tira suave tejiendo entre las palmeras a media altura
+        addPatioGarland([
+          new THREE.Vector3(0.22, 0.86, 13.74),
+          new THREE.Vector3(0.42, 0.72, 13.98),
+          new THREE.Vector3(0.76, 0.80, 14.04),
+          new THREE.Vector3(1.18, 0.66, 14.05),
+          new THREE.Vector3(1.56, 0.86, 14.02)
+        ], 8);
+
+        // Luz cálida suave en el patio trasero
+        const patioWarmLight = new THREE.PointLight(0xffb74d, 0.95, 3.4);
+        patioWarmLight.position.set(0.88, 1.12, 13.92);
+        patioDecor3D.add(patioWarmLight);
+        warmLights3D.push(patioWarmLight);
+
+        g.add(patioDecor3D);
       });
 
       // =======================================================================
