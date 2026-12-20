@@ -442,7 +442,7 @@
                 <rect x="52.25" y="338.25" width="192.5" height="110" fill="url(#pat-porcelanico)" class="room-area floor-fill vinyl-eligible" data-room="cocina"/>
                 <!-- 9. Galería / Lavadero en L hasta y=10.09 (envuelve ampliación +10 cm de Hab. 2 en x=4.55): 2,48/2,38 × 3,94 m = 9,6 m² -->
                 <path d="M 244.75 338.25 L 381.15 338.25 L 381.15 554.95 L 250.25 554.95 L 250.25 448.25 L 244.75 448.25 Z"
-                      fill="url(#pat-barro)" class="room-area floor-exterior vinyl-eligible" data-room="galeria"/>
+                      fill="url(#pat-barro)" class="room-area floor-exterior" data-room="galeria"/>
                 <!-- 11. Habitación 2: 3,60 × 1,94 m totales = 7,0 m² (2,90 m hasta armario de 0,70 m; 2,77 m hasta puerta abierta de 0,83 m) -->
                 <rect x="52.25" y="448.25" width="198" height="106.7" fill="url(#pat-terrazo)" class="room-area floor-fill vinyl-eligible" data-room="hab2"/>
                 <!-- 12. Recibidor: 2,60 × 1,00 m -->
@@ -709,9 +709,9 @@
                 <text x="26" y="476" font-size="8" font-weight="700" class="vinyl-label" transform="rotate(-90, 26, 476)">PASILLO · 4,7 m² (0,95 m)</text>
                 <text x="148" y="388" font-size="10" font-weight="700" class="vinyl-label">COCINA</text>
                 <text x="148" y="401" font-size="8.5" class="font-mono-cad vinyl-label" fill="#334155">7,0 m²</text>
-                <text x="312" y="420" font-size="8.5" font-weight="700" class="vinyl-label">GALERÍA /</text>
-                <text x="312" y="431" font-size="8.5" font-weight="700" class="vinyl-label">LAVADERO</text>
-                <text x="312" y="444" font-size="7.8" class="font-mono-cad vinyl-label" fill="#334155">9,6 m²</text>
+                <text x="312" y="420" font-size="8.5" font-weight="700">GALERÍA /</text>
+                <text x="312" y="431" font-size="8.5" font-weight="700">LAVADERO</text>
+                <text x="312" y="444" font-size="7.8" class="font-mono-cad" fill="#334155">9,6 m²</text>
                 <text x="316" y="614" font-size="8" font-weight="600" fill="#64748b" letter-spacing="0.6">PATIO DE LUCES</text>
                 <text x="316" y="625" font-size="6.8" fill="#94a3b8">(Comunitario)</text>
                 <text x="170.5" y="497" font-size="9" font-weight="700" class="vinyl-label">HABITACIÓN 2</text>
@@ -1736,9 +1736,9 @@
       svgEl.classList.toggle('bw-mode', e.target.checked);
     });
 
-    // Selector global de suelo (3 modos: Original | Vinilo Rojizo | Vinilo Roble; excluye balcón, patio trasero, patio de luces y Mi Habitación Actual)
+    // Selector global de suelo (3 modos: Original | Vinilo Rojizo | Vinilo Roble; excluye galería, balcón, patio trasero, patio de luces y Mi Habitación Actual)
     const FLOOR_STORAGE_KEY = 'plano_vivienda_floor_v3';
-    const VINYL_EXCLUDED_ROOMS = new Set(['balcon', 'patio_trasero', 'patio_luces']);
+    const VINYL_EXCLUDED_ROOMS = new Set(['galeria', 'balcon', 'patio_trasero', 'patio_luces']);
     const FLOOR_MODE_LABELS = {
       'vinilo-rojizo': 'Vinilo rojizo (madera oscura)',
       'vinilo-roble': 'Vinilo roble ahumado'
