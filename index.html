@@ -1914,7 +1914,7 @@
         { name: "Mueble TV 160×42",           w: 160, h: 42,  kind: "tvstand",       color: "#a8a29e" },
         { name: "Sofá Chaise Longue 250×160", w: 250, h: 160, kind: "chaiselongue",  color: "#3f3f46" },
         { name: "Sillón Papasan Ø115",        w: 115, h: 115, kind: "papasan",       color: "#64748b" },
-        { name: "Rascador Gatos 60×55",       w: 60,  h: 55,  kind: "cattree",       color: "#374151" },
+        { name: "Rascador Gatos 55×45",       w: 55,  h: 45,  kind: "cattree",       color: "#374151" },
         { name: "Lámpara Pie Cálida Ø38",     w: 38,  h: 38,  kind: "floorlamp",     color: "#fbbf24" },
         { name: "Mesita Café Ø55",            w: 55,  h: 55,  kind: "coffeetable",   color: "#d6b58d" },
         { name: "Silla Terraza 48×48",        w: 48,  h: 48,  kind: "bistrochair",   color: "#a16207" },
@@ -2786,7 +2786,7 @@
       }
       const items = [
         { name: 'Mueble TV 160×42',           w: 160, h: 42,  kind: 'tvstand',       color: '#a8a29e', x: 2.66, y: 2.50, rot: 90 },
-        { name: 'Rascador Gatos 60×55',       w: 60,  h: 55,  kind: 'cattree',       color: '#374151', x: 2.58, y: 1.33, rot: 90 },
+        { name: 'Rascador Gatos 55×45',       w: 55,  h: 45,  kind: 'cattree',       color: '#374151', x: 2.64, y: 1.32, rot: 90 },
         { name: 'Sofá Chaise Longue 250×160', w: 250, h: 160, kind: 'chaiselongue',  color: '#3f3f46', x: 0.86, y: 2.30, rot: 270 },
         { name: 'Sillón Papasan Ø115',        w: 115, h: 115, kind: 'papasan',       color: '#64748b', x: 0.65, y: 4.45, rot: 225 },
         { name: 'Setup Yahiza 140×60',        w: 140, h: 60,  kind: 'mittzon_setup', color: '#e3c396', x: 2.18, y: 5.80, rot: 180, url: IKEA_MITTZON_URL },
@@ -3977,11 +3977,11 @@
         const blkTailTip = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), blkFurMat);
         blkTailTip.position.set(0.095, 0.026, 0.124); catG.add(blkTailTip);
       } else if (kind === 'cattree') {
-        // Rascador torre multinivel (~1.72 m) en felpa gris antracita + sisal beige + hamaca + cesta + 2 casetas + 2 camas superiores + gato atigrado marrón
+        // Rascador torre multinivel exacto (55 × 45 × 168 cm -> techo superior en y=1.68 m) en felpa gris antracita + sisal beige + hamaca + cesta + 2 casetas + 2 camas superiores + gato atigrado marrón
         const tex = getSalonTexCache();
-        const sx = wM / 0.60, sz = dM / 0.55;
+        const sx = wM / 0.60, sy = 1.68 / 1.746, sz = dM / 0.55;
         const treeG = new THREE.Group();
-        treeG.scale.set(sx, 1, sz);
+        treeG.scale.set(sx, sy, sz);
         g.add(treeG);
 
         const plushMat = new THREE.MeshStandardMaterial({ color: colHex.clone().lerp(new THREE.Color(0x303644), 0.45), map: tex.plushDark, roughness: 0.92 });
@@ -4134,9 +4134,10 @@
         addBolsterPerch(ucX, 1.662, ucZ, 0.28, 0.24);
         addPomPom(ucX - 0.11, 1.655, ucZ + 0.09, 0.145);
 
-        // Gato atigrado marrón (tabby) descansando en la cama superior (y = 1.69, cola colgando por el borde)
+        // Gato atigrado marrón (tabby) descansando en la cama superior (contra-escalado para conservar proporciones naturales)
         const tabG = new THREE.Group();
         tabG.position.set(ucX + 0.005, 1.692, ucZ + 0.01);
+        tabG.scale.set(0.92 / sx, 0.92 / sy, 0.92 / sz);
         tabG.rotation.y = 0.22;
         treeG.add(tabG);
 
