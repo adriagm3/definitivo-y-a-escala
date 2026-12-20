@@ -1890,6 +1890,7 @@
         { name: "Mueble TV 160×42",           w: 160, h: 42,  kind: "tvstand",       color: "#a8a29e" },
         { name: "Sofá Chaise Longue 250×160", w: 250, h: 160, kind: "chaiselongue",  color: "#3f3f46" },
         { name: "Sillón Papasan Ø115",        w: 115, h: 115, kind: "papasan",       color: "#64748b" },
+        { name: "Rascador Gatos 60×55",       w: 60,  h: 55,  kind: "cattree",       color: "#374151" },
         { name: "Sillón Redondo Ø120",        w: 120, h: 120, kind: "swivelchair",   color: "#27272a" },
         { name: "Acuario 120×40",             w: 120, h: 40,  kind: "aquarium",      color: "#0e7490" },
         { name: "Mesa Tocadiscos 80×45",      w: 80,  h: 45,  kind: "vinylstand",    color: "#18181b" },
@@ -1960,7 +1961,20 @@
     }
 
     function checkFurnCollision(item) {
-      const corners = getFurnCorners(item);
+      const isRound = (item.kind === 'papasan' || item.kind === 'swivelchair' || item.kind === 'towerfan') && Math.abs(item.w - item.h) < 1;
+      const radM = isRound ? item.w / 200 : 0;
+      const corners = isRound
+        ? [
+            { x: item.x - radM, y: item.y },
+            { x: item.x + radM, y: item.y },
+            { x: item.x, y: item.y - radM },
+            { x: item.x, y: item.y + radM },
+            { x: item.x - radM * 0.7071, y: item.y - radM * 0.7071 },
+            { x: item.x + radM * 0.7071, y: item.y - radM * 0.7071 },
+            { x: item.x - radM * 0.7071, y: item.y + radM * 0.7071 },
+            { x: item.x + radM * 0.7071, y: item.y + radM * 0.7071 }
+          ]
+        : getFurnCorners(item);
       let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
       for (const p of corners) {
         if (p.x < minX) minX = p.x;
@@ -1990,7 +2004,15 @@
         const obstacles = ROOM_FIXED_OBSTACLES[rk];
         if (obstacles) {
           for (const ob of obstacles) {
-            if (maxX > ob.minX + tol && minX < ob.maxX - tol && maxY > ob.minY + tol && minY < ob.maxY - tol) {
+            let obHit = false;
+            if (isRound) {
+              const cx = Math.max(ob.minX, Math.min(item.x, ob.maxX));
+              const cy = Math.max(ob.minY, Math.min(item.y, ob.maxY));
+              obHit = Math.hypot(item.x - cx, item.y - cy) < (radM - tol);
+            } else {
+              obHit = maxX > ob.minX + tol && minX < ob.maxX - tol && maxY > ob.minY + tol && minY < ob.maxY - tol;
+            }
+            if (obHit) {
               wallHit = true;
               reasons.push(`Choca con ${ob.label}`);
             }
@@ -1998,7 +2020,7 @@
         }
       }
 
-      // Barridos de las 12 puertas con prueba exacta de cuadrante + OBB
+      // Barridos de las 12 puertas con prueba exacta de cuadrante + OBB/círculo
       const doorHits = [];
       const hw = item.w / 200, hh = item.h / 200;
       const rad = (item.rot || 0) * Math.PI / 180;
@@ -2020,6 +2042,14 @@
         const dx1 = d.hx - px, dy1 = d.hy - py;
         const rEff = d.r - 0.015;
         if (dx1 * dx1 + dy1 * dy1 >= rEff * rEff) continue;
+
+        if (isRound) {
+          if (Math.hypot(d.hx - item.x, d.hy - item.y) - radM < rEff) {
+            doorHits.push(d);
+            reasons.push(`Pisa ${d.label}`);
+          }
+          continue;
+        }
 
         // Distancia exacta OBB al punto de bisagra (preciso para ángulos de 15°)
         const relX = d.hx - item.x, relY = d.hy - item.y;
@@ -2229,7 +2259,45 @@
             <rect x="${(rx * 0.14).toFixed(1)}" y="${(-ry * 0.36).toFixed(1)}" width="${(rx * 0.42).toFixed(1)}" height="${(ry * 0.32).toFixed(1)}" rx="2.5" transform="rotate(24 ${(rx * 0.35).toFixed(1)} ${(-ry * 0.20).toFixed(1)})" fill="#18181b" stroke="#52525b" stroke-width="0.6"/>
             <rect x="${(-rx * 0.26).toFixed(1)}" y="${(-ry * 0.34).toFixed(1)}" width="${(rx * 0.50).toFixed(1)}" height="${(ry * 0.26).toFixed(1)}" rx="2.2" transform="rotate(-8 0 ${(-ry * 0.21).toFixed(1)})" fill="#b8aa8c" stroke="#574d3b" stroke-width="0.7"/>
             <path d="M ${(-rx * 0.22).toFixed(1)} ${(-ry * 0.86).toFixed(1)} A ${(rx * 0.91).toFixed(1)} ${(ry * 0.91).toFixed(1)} 0 0 0 ${(-rx * 0.12).toFixed(1)} ${(ry * 0.90).toFixed(1)} Q ${(-rx * 0.36).toFixed(1)} ${(ry * 0.36).toFixed(1)} ${(-rx * 0.30).toFixed(1)} ${(-ry * 0.06).toFixed(1)} Q ${(-rx * 0.42).toFixed(1)} ${(-ry * 0.52).toFixed(1)} ${(-rx * 0.22).toFixed(1)} ${(-ry * 0.86).toFixed(1)} Z" fill="#111318" stroke="#334155" stroke-width="0.7"/>
-            <g fill="#f8fafc"><circle cx="${(-rx * 0.56).toFixed(1)}" cy="${(-ry * 0.46).toFixed(1)}" r="1.7"/><circle cx="${(-rx * 0.72).toFixed(1)}" cy="${(-ry * 0.12).toFixed(1)}" r="1.8"/><circle cx="${(-rx * 0.52).toFixed(1)}" cy="${(ry * 0.18).toFixed(1)}" r="1.7"/><circle cx="${(-rx * 0.68).toFixed(1)}" cy="${(ry * 0.46).toFixed(1)}" r="1.8"/><circle cx="${(-rx * 0.38).toFixed(1)}" cy="${(ry * 0.66).toFixed(1)}" r="1.7"/></g>`;
+            <g fill="#f8fafc"><circle cx="${(-rx * 0.56).toFixed(1)}" cy="${(-ry * 0.46).toFixed(1)}" r="1.7"/><circle cx="${(-rx * 0.72).toFixed(1)}" cy="${(-ry * 0.12).toFixed(1)}" r="1.8"/><circle cx="${(-rx * 0.52).toFixed(1)}" cy="${(ry * 0.18).toFixed(1)}" r="1.7"/><circle cx="${(-rx * 0.68).toFixed(1)}" cy="${(ry * 0.46).toFixed(1)}" r="1.8"/><circle cx="${(-rx * 0.38).toFixed(1)}" cy="${(ry * 0.66).toFixed(1)}" r="1.7"/></g>
+            <!-- Gato negro acurrucado en el centro del Papasan -->
+            <g transform="translate(${(rx * 0.08).toFixed(1)}, ${(ry * 0.16).toFixed(1)})">
+              <ellipse cx="0" cy="0.5" rx="${(rx * 0.26).toFixed(1)}" ry="${(ry * 0.20).toFixed(1)}" fill="#0e0e13" stroke="#475569" stroke-width="0.7"/>
+              <path d="M ${(-rx * 0.22).toFixed(1)} 0 Q ${(-rx * 0.28).toFixed(1)} ${(ry * 0.24).toFixed(1)} ${(rx * 0.08).toFixed(1)} ${(ry * 0.22).toFixed(1)}" fill="none" stroke="#0e0e13" stroke-width="2.1" stroke-linecap="round"/>
+              <circle cx="${(rx * 0.17).toFixed(1)}" cy="${(ry * 0.08).toFixed(1)}" r="${(rx * 0.13).toFixed(1)}" fill="#111116" stroke="#475569" stroke-width="0.6"/>
+              <polygon points="${(rx * 0.09).toFixed(1)},${(ry * 0.00).toFixed(1)} ${(rx * 0.12).toFixed(1)},${(-ry * 0.09).toFixed(1)} ${(rx * 0.18).toFixed(1)},${(-ry * 0.02).toFixed(1)}" fill="#111116"/>
+              <polygon points="${(rx * 0.20).toFixed(1)},${(-ry * 0.02).toFixed(1)} ${(rx * 0.27).toFixed(1)},${(-ry * 0.07).toFixed(1)} ${(rx * 0.26).toFixed(1)},${(ry * 0.04).toFixed(1)}" fill="#111116"/>
+              <circle cx="${(rx * 0.14).toFixed(1)}" cy="${(ry * 0.10).toFixed(1)}" r="1.05" fill="#facc15"/>
+              <circle cx="${(rx * 0.22).toFixed(1)}" cy="${(ry * 0.11).toFixed(1)}" r="1.05" fill="#facc15"/>
+            </g>`;
+        } else if (item.kind === 'cattree') {
+          const baseW = wPx * 0.78, baseH = hPx * 0.88, bx = wPx * 0.09;
+          const bskR = Math.min(wPx, hPx) * 0.20;
+          shape = `
+            <rect x="${(bx - baseW / 2).toFixed(1)}" y="${(-baseH / 2).toFixed(1)}" width="${baseW.toFixed(1)}" height="${baseH.toFixed(1)}" rx="3" fill="${item.color || '#374151'}" stroke="#111827" stroke-width="1.3"/>
+            <!-- Cesta redonda lateral izquierda -->
+            <circle cx="${(-hw + bskR + 1.2).toFixed(1)}" cy="${(hPx * 0.08).toFixed(1)}" r="${bskR.toFixed(1)}" fill="#272c38" stroke="#111827" stroke-width="1.1"/>
+            <circle cx="${(-hw + bskR + 1.2).toFixed(1)}" cy="${(hPx * 0.08).toFixed(1)}" r="${(bskR * 0.68).toFixed(1)}" fill="#1f2430" stroke="#4b5563" stroke-width="0.6"/>
+            <!-- Postes de sisal beige -->
+            <circle cx="${(bx - baseW * 0.32).toFixed(1)}" cy="${(-baseH * 0.30).toFixed(1)}" r="2.5" fill="#d6c39c" stroke="#786340" stroke-width="0.7"/>
+            <circle cx="${(bx + baseW * 0.32).toFixed(1)}" cy="${(-baseH * 0.30).toFixed(1)}" r="2.5" fill="#d6c39c" stroke="#786340" stroke-width="0.7"/>
+            <circle cx="${(bx + baseW * 0.32).toFixed(1)}" cy="${(baseH * 0.30).toFixed(1)}" r="2.5" fill="#d6c39c" stroke="#786340" stroke-width="0.7"/>
+            <!-- Rampa rascador sisal -->
+            <rect x="${(bx + baseW * 0.02).toFixed(1)}" y="${(baseH * 0.18).toFixed(1)}" width="${(baseW * 0.16).toFixed(1)}" height="${(baseH * 0.30).toFixed(1)}" rx="1" transform="rotate(-14 ${(bx + baseW * 0.10).toFixed(1)} ${(baseH * 0.33).toFixed(1)})" fill="#d6c39c" stroke="#374151" stroke-width="0.9"/>
+            <!-- Dos camas superiores acolchadas -->
+            <rect x="${(bx + baseW * 0.04).toFixed(1)}" y="${(-baseH * 0.16).toFixed(1)}" width="${(baseW * 0.46).toFixed(1)}" height="${(baseH * 0.46).toFixed(1)}" rx="2.5" fill="#434b5c" stroke="#1e2430" stroke-width="1.0"/>
+            <rect x="${(bx - baseW * 0.42).toFixed(1)}" y="${(-baseH * 0.44).toFixed(1)}" width="${(baseW * 0.56).toFixed(1)}" height="${(baseH * 0.50).toFixed(1)}" rx="2.8" fill="#4b5563" stroke="#111827" stroke-width="1.1"/>
+            <!-- Gato atigrado marrón en la cama superior -->
+            <g transform="translate(${(bx - baseW * 0.14).toFixed(1)}, ${(-baseH * 0.19).toFixed(1)})">
+              <ellipse cx="0" cy="-0.5" rx="4.2" ry="5.6" fill="#7c512c" stroke="#2a1a0e" stroke-width="0.7"/>
+              <path d="M -3.2 -2.2 L 3.2 -1.6 M -3.6 0.4 L 3.6 0.8 M -2.8 2.8 L 2.8 2.4" stroke="#23150b" stroke-width="0.8"/>
+              <path d="M 0 -5.6 Q 3.6 -7.8 5.2 -4.8" fill="none" stroke="#5b381b" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="0" cy="4.4" r="2.8" fill="#8b5e34" stroke="#2a1a0e" stroke-width="0.6"/>
+              <polygon points="-2.4,2.8 -3.0,0.4 -0.8,2.0" fill="#6b4423"/>
+              <polygon points="2.4,2.8 3.0,0.4 0.8,2.0" fill="#6b4423"/>
+              <circle cx="-1.0" cy="5.2" r="0.7" fill="#bef264"/>
+              <circle cx="1.0" cy="5.2" r="0.7" fill="#bef264"/>
+            </g>`;
         } else if (item.kind === 'swivelchair') {
           const rx = hw * 0.98, ry = hh * 0.98, irx = rx * 0.76, iry = ry * 0.76;
           shape = `
@@ -2389,13 +2457,15 @@
           labelMarkup = `<text class="rad-lbl" x="0" y="${-hh - 2.5}" text-anchor="middle" font-size="5.4" font-weight="700" fill="#475569" pointer-events="none">RAD ${item.w}cm</text>`;
         } else if (item.kind === 'papasan' || item.kind === 'swivelchair' || item.kind === 'towerfan') {
           const lbl = item.w === item.h ? `Ø${item.w}` : `${item.w}×${item.h}`;
-          const ly = item.kind === 'towerfan' ? 2.2 : (hh * 0.34).toFixed(1);
+          const ly = item.kind === 'towerfan' ? 2.2 : (item.kind === 'papasan' ? (hh * 0.62).toFixed(1) : (hh * 0.34).toFixed(1));
           const fsz = item.kind === 'towerfan' ? '5.2' : '6.0';
           labelMarkup = `<text x="0" y="${ly}" text-anchor="middle" font-size="${fsz}" font-weight="700" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8" paint-order="stroke" pointer-events="none">${lbl}</text>`;
         } else if (item.kind === 'chaiselongue') {
           labelMarkup = `<text x="${(-hw * 0.18).toFixed(1)}" y="${(-hh + hPx * 0.44).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="700" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8" paint-order="stroke" pointer-events="none">${item.w}×${item.h}</text>`;
-        } else if (item.kind === 'emobed' || item.kind === 'aquarium' || item.kind === 'vinylstand') {
-          labelMarkup = `<text x="0" y="3" text-anchor="middle" font-size="6.0" font-weight="700" fill="#f8fafc" stroke="#09090b" stroke-width="1.8" paint-order="stroke" pointer-events="none">${item.w}×${item.h}</text>`;
+        } else if (item.kind === 'emobed' || item.kind === 'aquarium' || item.kind === 'vinylstand' || item.kind === 'cattree') {
+          const ly = item.kind === 'cattree' ? (hh * 0.68).toFixed(1) : '3';
+          const fsz = item.kind === 'cattree' ? '5.2' : '6.0';
+          labelMarkup = `<text x="0" y="${ly}" text-anchor="middle" font-size="${fsz}" font-weight="700" fill="#f8fafc" stroke="#09090b" stroke-width="1.8" paint-order="stroke" pointer-events="none">${item.w}×${item.h}</text>`;
         } else if (item.kind === 'tvstand') {
           labelMarkup = `<text x="0" y="${(hh * 0.46).toFixed(1)}" text-anchor="middle" font-size="5.8" font-weight="700" fill="#0f172a" stroke="#f8fafc" stroke-width="1.4" paint-order="stroke" pointer-events="none">${item.w}×${item.h}</text>`;
         } else {
@@ -2604,16 +2674,18 @@
       syncAppState({ save: true, render2D: true, render3D: true, rebuild3D: true });
     }
 
-    // Preset opcional EXCLUSIVO para Menjador / Saló (Mueble TV contra pared Weso Emo + Sofá Chaise Longue enfrente + Setup Yahiza contra pared Cocina + Silla; no borra habitaciones)
+    // Preset opcional EXCLUSIVO para Menjador / Saló (Mueble TV + Rascador Gatos con gato atigrado + Sofá Chaise Longue + Sillón Papasan con gato negro + Setup Yahiza + Silla; no borra habitaciones)
     function loadSalonPreset(replaceOnlySalon = true) {
       if (replaceOnlySalon) {
         userFurniture = userFurniture.filter(it => getRoomForItem(it) !== 'salon');
       }
       const items = [
-        { name: 'Mueble TV 160×42',          w: 160, h: 42,  kind: 'tvstand',       color: '#a8a29e', x: 2.66, y: 2.25, rot: 90 },
-        { name: 'Sofá Chaise Longue 250×160',w: 250, h: 160, kind: 'chaiselongue',  color: '#3f3f46', x: 0.86, y: 2.30, rot: 270 },
-        { name: 'Setup Yahiza 120×60',       w: 120, h: 60,  kind: 'mittzon_setup', color: '#e3c396', x: 1.94, y: 5.79, rot: 180, url: IKEA_MITTZON_URL },
-        { name: 'Silla ergonómica',          w: 60,  h: 60,  kind: 'chair',         color: '#334155', x: 1.94, y: 5.34, rot: 0 }
+        { name: 'Mueble TV 160×42',           w: 160, h: 42,  kind: 'tvstand',       color: '#a8a29e', x: 2.66, y: 2.50, rot: 90 },
+        { name: 'Rascador Gatos 60×55',       w: 60,  h: 55,  kind: 'cattree',       color: '#374151', x: 2.58, y: 1.33, rot: 90 },
+        { name: 'Sofá Chaise Longue 250×160', w: 250, h: 160, kind: 'chaiselongue',  color: '#3f3f46', x: 0.86, y: 2.30, rot: 270 },
+        { name: 'Sillón Papasan Ø115',        w: 115, h: 115, kind: 'papasan',       color: '#64748b', x: 0.65, y: 4.45, rot: 315 },
+        { name: 'Setup Yahiza 120×60',        w: 120, h: 60,  kind: 'mittzon_setup', color: '#e3c396', x: 1.94, y: 5.79, rot: 180, url: IKEA_MITTZON_URL },
+        { name: 'Silla ergonómica',           w: 60,  h: 60,  kind: 'chair',         color: '#334155', x: 1.94, y: 5.34, rot: 0 }
       ];
       items.forEach(item => addUserFurniture(item, item.x, item.y, item.rot, true));
       selectedFurnId = null;
@@ -3214,7 +3286,46 @@
         ctx.beginPath(); ctx.moveTo(14,14); ctx.quadraticCurveTo(36,40,54,54); ctx.stroke();
       }, 1, 1, 64);
 
-      _salonTexCache = { tvScreen, skullThrow, herringboneThrow, pilDamask, pilIkat, pilOlive, pilCream };
+      const sisalRope = mkTex((ctx, S) => {
+        ctx.fillStyle = '#d6c39c'; ctx.fillRect(0, 0, S, S);
+        for (let y = 0; y < S; y += 6) {
+          ctx.fillStyle = '#bfa678'; ctx.fillRect(0, y, S, 1.6);
+          ctx.fillStyle = '#e7d8b6'; ctx.fillRect(0, y + 2.2, S, 1.4);
+          ctx.strokeStyle = 'rgba(130, 102, 58, 0.32)'; ctx.lineWidth = 1.0;
+          for (let x = (y % 12 === 0 ? 0 : 4); x < S; x += 8) {
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 4, y + 5.5); ctx.stroke();
+          }
+        }
+      }, 2.0, 4.0, 64);
+
+      const plushDark = mkTex((ctx, S) => {
+        ctx.fillStyle = '#333a47'; ctx.fillRect(0, 0, S, S);
+        for (let i = 0; i < 160; i++) {
+          const x = (i * 47) % S, y = (i * 83) % S, r = 6 + (i % 10);
+          ctx.fillStyle = (i % 2 === 0) ? 'rgba(22, 26, 34, 0.24)' : 'rgba(84, 94, 114, 0.18)';
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        }
+      }, 2.0, 2.0, 128);
+
+      const tabbyFur = mkTex((ctx, S) => {
+        ctx.fillStyle = '#7c512c'; ctx.fillRect(0, 0, S, S);
+        for (let i = 0; i < 14; i++) {
+          const x = (i / 14) * S;
+          ctx.strokeStyle = (i % 2 === 0) ? '#23150b' : '#4a2d16';
+          ctx.lineWidth = (i % 2 === 0) ? 4.2 : 2.6;
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.bezierCurveTo(x + 7, S * 0.33, x - 6, S * 0.66, x + 3, S);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(196, 152, 98, 0.32)'; ctx.lineWidth = 1.6;
+        for (let i = 0; i < 24; i++) {
+          const x = (i * 19) % S, y = (i * 37) % S;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 6, y + 12); ctx.stroke();
+        }
+      }, 1.5, 1.5, 128);
+
+      _salonTexCache = { tvScreen, skullThrow, herringboneThrow, pilDamask, pilIkat, pilOlive, pilCream, sisalRope, plushDark, tabbyFur };
       return _salonTexCache;
     }
 
@@ -3643,6 +3754,289 @@
         const drape = new THREE.Mesh(drapeGeom, skullMat);
         drape.position.set(-r * 0.54, 0.23, r * 0.76); drape.rotation.set(-0.14, -0.62, 0.04);
         drape.castShadow = true; drape.receiveShadow = true; chairG.add(drape);
+
+        // Gato negro acurrucado durmiendo sobre el cojín del Papasan
+        const catG = new THREE.Group();
+        const catSc = Math.min(1.12, Math.max(0.75, r / 0.575));
+        catG.scale.setScalar(catSc);
+        catG.position.set(r * 0.07, 0.005, r * 0.20);
+        catG.rotation.set(-0.22, 0.18, 0);
+        bowlG.add(catG);
+
+        const blkFurMat = new THREE.MeshStandardMaterial({ color: 0x111116, roughness: 0.44, metalness: 0.08 });
+        const blkInnerEarMat = new THREE.MeshStandardMaterial({ color: 0x2c2026, roughness: 0.85 });
+        const blkNoseMat = new THREE.MeshStandardMaterial({ color: 0x5c3642, roughness: 0.55 });
+        const blkEyeMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.55, roughness: 0.18 });
+        const pupilMat = new THREE.MeshStandardMaterial({ color: 0x050507, roughness: 0.1 });
+
+        // Cuerpo acurrucado + cadera redondeada + patitas delanteras
+        const catTorso = new THREE.Mesh(new THREE.SphereGeometry(0.140, 16, 12), blkFurMat);
+        catTorso.scale.set(1.18, 0.62, 0.92); catTorso.position.set(-0.02, 0.055, -0.01);
+        catTorso.castShadow = true; catTorso.receiveShadow = true; catG.add(catTorso);
+        const catHip = new THREE.Mesh(new THREE.SphereGeometry(0.102, 12, 10), blkFurMat);
+        catHip.scale.set(1.02, 0.66, 0.96); catHip.position.set(-0.085, 0.052, -0.035);
+        catHip.castShadow = true; catG.add(catHip);
+        [[0.075, 0.024, 0.092], [0.118, 0.024, 0.064]].forEach(([px, py, pz]) => {
+          const paw = new THREE.Mesh(new THREE.SphereGeometry(0.027, 8, 6), blkFurMat);
+          paw.scale.set(1.1, 0.56, 1.25); paw.position.set(px, py, pz); catG.add(paw);
+        });
+
+        // Cabeza, orejas puntiagudas, ojos ámbar y hocico
+        const catHeadG = new THREE.Group();
+        catHeadG.position.set(0.095, 0.118, 0.068);
+        catHeadG.rotation.set(0.04, -0.32, 0.08);
+        catG.add(catHeadG);
+        const catHead = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 12), blkFurMat);
+        catHead.scale.set(1.06, 0.92, 0.98); catHead.castShadow = true; catHeadG.add(catHead);
+        [-1, 1].forEach(side => {
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.052, 4), blkFurMat);
+          ear.position.set(side * 0.042, 0.066, -0.004);
+          ear.rotation.set(0.12, side * 0.22, -side * 0.24); ear.castShadow = true; catHeadG.add(ear);
+          const inEar = new THREE.Mesh(new THREE.ConeGeometry(0.015, 0.034, 4), blkInnerEarMat);
+          inEar.position.set(side * 0.042, 0.063, 0.006);
+          inEar.rotation.set(0.12, side * 0.22, -side * 0.24); catHeadG.add(inEar);
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.0125, 10, 8), blkEyeMat);
+          eye.scale.set(1.12, 0.88, 0.72); eye.position.set(side * 0.026, 0.012, 0.058); catHeadG.add(eye);
+          const pupil = new THREE.Mesh(new THREE.BoxGeometry(0.0045, 0.014, 0.005), pupilMat);
+          pupil.position.set(side * 0.026, 0.012, 0.066); catHeadG.add(pupil);
+          const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.020, 8, 6), blkFurMat);
+          cheek.position.set(side * 0.016, -0.014, 0.054); catHeadG.add(cheek);
+        });
+        const catNose = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 8, 6), blkNoseMat);
+        catNose.scale.set(1.2, 0.85, 0.8); catNose.position.set(0, -0.006, 0.069); catHeadG.add(catNose);
+
+        // Cola negra enroscada rodeando el cuerpo
+        const blkTailCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-0.155, 0.042, -0.025),
+          new THREE.Vector3(-0.185, 0.032, 0.065),
+          new THREE.Vector3(-0.105, 0.026, 0.145),
+          new THREE.Vector3(0.015,  0.024, 0.148),
+          new THREE.Vector3(0.095,  0.026, 0.124)
+        ]);
+        const blkTail = new THREE.Mesh(new THREE.TubeGeometry(blkTailCurve, 20, 0.019, 8, false), blkFurMat);
+        blkTail.castShadow = true; catG.add(blkTail);
+        const blkTailTip = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), blkFurMat);
+        blkTailTip.position.set(0.095, 0.026, 0.124); catG.add(blkTailTip);
+      } else if (kind === 'cattree') {
+        // Rascador torre multinivel (~1.72 m) en felpa gris antracita + sisal beige + hamaca + cesta + 2 casetas + 2 camas superiores + gato atigrado marrón
+        const tex = getSalonTexCache();
+        const sx = wM / 0.60, sz = dM / 0.55;
+        const treeG = new THREE.Group();
+        treeG.scale.set(sx, 1, sz);
+        g.add(treeG);
+
+        const plushMat = new THREE.MeshStandardMaterial({ color: colHex.clone().lerp(new THREE.Color(0x303644), 0.45), map: tex.plushDark, roughness: 0.92 });
+        const plushDeepMat = new THREE.MeshStandardMaterial({ color: 0x252a36, map: tex.plushDark, roughness: 0.94 });
+        const interiorMat = new THREE.MeshStandardMaterial({ color: 0x0d0f14, roughness: 0.98 });
+        const sisalMat = new THREE.MeshStandardMaterial({ color: 0xefe3c8, map: tex.sisalRope, roughness: 0.88 });
+        const cordMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7 });
+        const woodUnderMat = new THREE.MeshStandardMaterial({ color: 0xb68d60, roughness: 0.78 });
+
+        const bx = 0.06, bz = -0.02;
+        const addSisalPost = (px, pz, y0, y1, rad = 0.032) => {
+          const h = y1 - y0;
+          if (h <= 0.02) return;
+          const colH = Math.min(0.042, h * 0.22);
+          const midH = Math.max(0.02, h - colH * 2);
+          const bCol = new THREE.Mesh(new THREE.CylinderGeometry(rad * 1.03, rad * 1.03, colH, 12), plushDeepMat);
+          bCol.position.set(px, y0 + colH / 2, pz); bCol.castShadow = true; treeG.add(bCol);
+          const tCol = new THREE.Mesh(new THREE.CylinderGeometry(rad * 1.03, rad * 1.03, colH, 12), plushDeepMat);
+          tCol.position.set(px, y1 - colH / 2, pz); tCol.castShadow = true; treeG.add(tCol);
+          const rope = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, midH, 14), sisalMat);
+          rope.position.set(px, y0 + colH + midH / 2, pz); rope.castShadow = true; rope.receiveShadow = true; treeG.add(rope);
+        };
+        const addDeck = (x, y, z, w, h, d, mat = plushMat) => {
+          const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+          m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; treeG.add(m);
+          return m;
+        };
+        const addBolsterPerch = (x, y, z, w, d) => {
+          // Base madera visible por debajo + cama mullida + borde acolchado en los 4 lados
+          const uBoard = new THREE.Mesh(new THREE.BoxGeometry(w - 0.02, 0.014, d - 0.02), woodUnderMat);
+          uBoard.position.set(x, y - 0.007, z); treeG.add(uBoard);
+          addDeck(x, y + 0.014, z, w, 0.028, d, plushMat);
+          const rimH = 0.056, rimT = 0.042;
+          addDeck(x, y + 0.028 + rimH / 2, z - d / 2 + rimT / 2, w, rimH, rimT, plushMat);
+          addDeck(x, y + 0.028 + rimH / 2, z + d / 2 - rimT / 2, w, rimH, rimT, plushMat);
+          addDeck(x - w / 2 + rimT / 2, y + 0.028 + rimH / 2, z, rimT, rimH, d - rimT * 2, plushMat);
+          addDeck(x + w / 2 - rimT / 2, y + 0.028 + rimH / 2, z, rimT, rimH, d - rimT * 2, plushMat);
+        };
+        const addPomPom = (x, yTop, z, len = 0.145) => {
+          const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, len, 6), cordMat);
+          cord.position.set(x, yTop - len / 2, z); treeG.add(cord);
+          const ball = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), plushMat);
+          ball.position.set(x, yTop - len - 0.016, z); ball.castShadow = true; treeG.add(ball);
+        };
+
+        // Nivel 0: Base rectangular estable (y = 0..0.028)
+        addDeck(bx, 0.014, bz, 0.44, 0.028, 0.44, plushDeepMat);
+
+        // Nivel 1 (y = 0.028..0.34): Postes + 2 alas laterales + hamaca inferior colgante
+        const pLx = bx - 0.155, pRx = bx + 0.155, pFz = bz + 0.145, pBz = bz - 0.145;
+        addSisalPost(pLx, pFz, 0.028, 0.33, 0.032);
+        addSisalPost(pRx, pFz, 0.028, 0.33, 0.032);
+        addSisalPost(pLx, pBz, 0.028, 0.64, 0.030);
+        addSisalPost(pRx, pBz, 0.028, 0.64, 0.030);
+        addDeck(bx - 0.155, 0.342, bz + 0.05, 0.17, 0.024, 0.30, plushMat);
+        addDeck(bx + 0.165, 0.342, bz + 0.05, 0.18, 0.024, 0.30, plushMat);
+
+        // Hamaca curvada colgando entre ambas alas (y = 0.16..0.33)
+        const hamGeom = new THREE.PlaneGeometry(0.30, 0.25, 14, 8);
+        hamGeom.rotateX(-Math.PI / 2);
+        const hPos = hamGeom.attributes.position;
+        for (let i = 0; i < hPos.count; i++) {
+          const hx = hPos.getX(i), hz = hPos.getZ(i);
+          const u = hx / 0.15, v = hz / 0.125;
+          const sag = -0.145 * Math.cos(u * Math.PI * 0.5) * (0.72 + 0.28 * Math.cos(v * Math.PI * 0.5));
+          hPos.setY(i, sag);
+        }
+        hPos.needsUpdate = true; hamGeom.computeVertexNormals();
+        const hammock = new THREE.Mesh(hamGeom, new THREE.MeshStandardMaterial({ color: 0x2c3240, map: tex.plushDark, roughness: 0.93, side: THREE.DoubleSide }));
+        hammock.position.set(bx, 0.338, bz + 0.06); hammock.castShadow = true; hammock.receiveShadow = true; treeG.add(hammock);
+
+        // Nivel 2 (y = 0.354..0.65): Postes frontales + cubierta central + cuerda colgante sisal
+        addSisalPost(pLx, pFz, 0.354, 0.64, 0.032);
+        addSisalPost(pRx, pFz, 0.354, 0.64, 0.032);
+        addDeck(bx, 0.654, bz, 0.46, 0.028, 0.44, plushMat);
+        const playRope = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.008, 0.25, 8), sisalMat);
+        playRope.position.set(bx + 0.02, 0.515, bz + 0.02); playRope.rotation.z = 0.06; treeG.add(playRope);
+
+        // Nivel 3 (y = 0.668..1.05): Caseta cúbica derecha + cesta redonda lateral izquierda + rampa sisal + cubierta superior
+        const lcW = 0.24, lcH = 0.27, lcD = 0.29, lcX = bx + 0.095, lcY = 0.668, lcZ = bz + 0.035;
+        addDeck(lcX, lcY + lcH / 2, lcZ - lcD / 2 + 0.012, lcW, lcH, 0.024, plushMat);
+        addDeck(lcX + lcW / 2 - 0.012, lcY + lcH / 2, lcZ, 0.024, lcH, lcD, plushMat);
+        addDeck(lcX - lcW / 2 + 0.012, lcY + lcH / 2, lcZ, 0.024, lcH, lcD, plushMat);
+        addDeck(lcX, lcY + lcH - 0.012, lcZ, lcW, 0.024, lcD, plushMat);
+        addDeck(lcX, lcY + lcH * 0.20, lcZ + lcD / 2 - 0.012, lcW, lcH * 0.40, 0.024, plushMat);
+        addDeck(lcX + lcW * 0.32, lcY + lcH * 0.68, lcZ + lcD / 2 - 0.012, lcW * 0.36, lcH * 0.60, 0.024, plushMat);
+        const lcVoid = new THREE.Mesh(new THREE.BoxGeometry(lcW - 0.048, lcH - 0.035, lcD - 0.045), interiorMat);
+        lcVoid.position.set(lcX, lcY + lcH / 2, lcZ); treeG.add(lcVoid);
+
+        // Postes hacia plataforma 1.05 m
+        addSisalPost(pLx, pFz, 0.668, 1.04, 0.032);
+        addSisalPost(pLx, pBz, 0.668, 1.04, 0.030);
+        addSisalPost(pRx, pBz, 0.668, 1.04, 0.030);
+
+        // Cesta redonda acolchada lateral izquierda (y = 0.86, brazo metálico al poste izquierdo)
+        const bskX = -0.17, bskY = 0.86, bskZ = 0.08, bskR = 0.112;
+        const bskArm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.024, 0.065), plushDeepMat);
+        bskArm.position.set(pLx - 0.045, bskY, bskZ); treeG.add(bskArm);
+        const bskPts = [
+          new THREE.Vector2(0.002, -0.095), new THREE.Vector2(bskR * 0.45, -0.088),
+          new THREE.Vector2(bskR * 0.82, -0.052), new THREE.Vector2(bskR, 0.0),
+          new THREE.Vector2(bskR * 0.94, 0.018), new THREE.Vector2(bskR * 0.82, -0.032),
+          new THREE.Vector2(bskR * 0.42, -0.068), new THREE.Vector2(0.002, -0.072)
+        ];
+        const basket = new THREE.Mesh(new THREE.LatheGeometry(bskPts, 22), plushDeepMat);
+        basket.position.set(bskX, bskY, bskZ); basket.castShadow = true; basket.receiveShadow = true; treeG.add(basket);
+        const bskRim = new THREE.Mesh(new THREE.TorusGeometry(bskR * 0.96, 0.016, 8, 22), plushMat);
+        bskRim.rotation.x = Math.PI / 2; bskRim.position.set(bskX, bskY + 0.008, bskZ); treeG.add(bskRim);
+
+        // Plataforma superior (y = 1.05) + Rampa inclinada de sisal
+        addDeck(bx, 1.054, bz - 0.01, 0.47, 0.028, 0.40, plushMat);
+        const rampG = new THREE.Group();
+        rampG.position.set(bx + 0.025, 0.955, bz + 0.17);
+        rampG.rotation.set(0.14, 0, 0.56);
+        treeG.add(rampG);
+        const rampBase = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.25, 0.022), plushMat);
+        rampBase.castShadow = true; rampG.add(rampBase);
+        const rampSisal = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.21, 0.012), sisalMat);
+        rampSisal.position.z = 0.012; rampG.add(rampSisal);
+
+        // Nivel 4 (y = 1.068..1.38): Caseta arqueada izquierda (con entrada en arco + mirilla redonda) + poste derecho + cama derecha
+        const ucW = 0.25, ucH = 0.26, ucD = 0.26, ucX = bx - 0.075, ucY = 1.068, ucZ = bz - 0.02;
+        addDeck(ucX, ucY + ucH / 2, ucZ - ucD / 2 + 0.012, ucW, ucH, 0.024, plushMat);
+        addDeck(ucX - ucW / 2 + 0.012, ucY + ucH / 2, ucZ, 0.024, ucH, ucD, plushMat);
+        addDeck(ucX + ucW / 2 - 0.012, ucY + ucH / 2, ucZ, 0.024, ucH, ucD, plushMat);
+        addDeck(ucX, ucY + ucH - 0.012, ucZ, ucW, 0.024, ucD, plushMat);
+        const ucVoid = new THREE.Mesh(new THREE.BoxGeometry(ucW - 0.048, ucH - 0.032, ucD - 0.044), interiorMat);
+        ucVoid.position.set(ucX, ucY + ucH / 2, ucZ); treeG.add(ucVoid);
+        // Frontal de caseta superior con arco y ventanita redonda
+        const archSh = new THREE.Shape();
+        archSh.moveTo(-ucW / 2, 0); archSh.lineTo(ucW / 2, 0); archSh.lineTo(ucW / 2, ucH); archSh.lineTo(-ucW / 2, ucH); archSh.closePath();
+        const doorHole = new THREE.Path();
+        doorHole.moveTo(-0.085, 0); doorHole.lineTo(-0.085, 0.13);
+        doorHole.absarc(-0.02, 0.13, 0.065, Math.PI, 0, true);
+        doorHole.lineTo(0.045, 0); doorHole.closePath();
+        archSh.holes.push(doorHole);
+        const peepHole = new THREE.Path();
+        peepHole.absarc(0.082, 0.19, 0.022, 0, Math.PI * 2, true);
+        archSh.holes.push(peepHole);
+        const archFront = new THREE.Mesh(new THREE.ExtrudeGeometry(archSh, { depth: 0.022, bevelEnabled: false }), plushMat);
+        archFront.position.set(ucX, ucY, ucZ + ucD / 2 - 0.022); archFront.castShadow = true; treeG.add(archFront);
+
+        // Poste derecho + cama acolchada derecha (y = 1.38) + pompón colgante
+        addSisalPost(bx + 0.155, bz + 0.03, 1.068, 1.375, 0.032);
+        addBolsterPerch(bx + 0.13, 1.382, bz + 0.03, 0.26, 0.23);
+        addPomPom(bx + 0.23, 1.375, bz + 0.11, 0.145);
+
+        // Nivel 5 (y = 1.328..1.66): Poste central-izquierdo alto + cama acolchada más alta (y = 1.66) + pompón colgante
+        addSisalPost(ucX, ucZ, ucY + ucH, 1.655, 0.033);
+        addBolsterPerch(ucX, 1.662, ucZ, 0.28, 0.24);
+        addPomPom(ucX - 0.11, 1.655, ucZ + 0.09, 0.145);
+
+        // Gato atigrado marrón (tabby) descansando en la cama superior (y = 1.69, cola colgando por el borde)
+        const tabG = new THREE.Group();
+        tabG.position.set(ucX + 0.005, 1.692, ucZ + 0.01);
+        tabG.rotation.y = 0.22;
+        treeG.add(tabG);
+
+        const tabMat = new THREE.MeshStandardMaterial({ map: tex.tabbyFur, roughness: 0.84 });
+        const tabDarkMat = new THREE.MeshStandardMaterial({ color: 0x2a1a0e, roughness: 0.86 });
+        const tabTanMat = new THREE.MeshStandardMaterial({ color: 0xb98d5e, roughness: 0.86 });
+        const tabEyeMat = new THREE.MeshStandardMaterial({ color: 0xa3e635, emissive: 0x65a30d, emissiveIntensity: 0.45, roughness: 0.18 });
+        const tabPupilMat = new THREE.MeshStandardMaterial({ color: 0x050507, roughness: 0.1 });
+        const tabNoseMat = new THREE.MeshStandardMaterial({ color: 0x8c554d, roughness: 0.55 });
+
+        // Cuerpo atigrado agazapado tipo loaf + pecho claro + patas delanteras
+        const tBody = new THREE.Mesh(new THREE.SphereGeometry(0.082, 14, 12), tabMat);
+        tBody.scale.set(0.96, 0.80, 1.48); tBody.position.set(0, 0.058, -0.01);
+        tBody.castShadow = true; tBody.receiveShadow = true; tabG.add(tBody);
+        const tBackStripe = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 8), tabDarkMat);
+        tBackStripe.scale.set(0.45, 0.55, 1.85); tBackStripe.position.set(0, 0.106, -0.02); tabG.add(tBackStripe);
+        const tChest = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 8), tabTanMat);
+        tChest.scale.set(0.92, 0.90, 0.72); tChest.position.set(0, 0.064, 0.086); tabG.add(tChest);
+        [-0.036, 0.036].forEach(px => {
+          const paw = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 6), tabTanMat);
+          paw.scale.set(0.95, 0.58, 1.38); paw.position.set(px, 0.016, 0.105); tabG.add(paw);
+        });
+
+        // Cabeza mirando hacia el salón (+Z) con orejas puntiagudas y ojos verdoso-ámbar
+        const tHeadG = new THREE.Group();
+        tHeadG.position.set(0, 0.132, 0.108);
+        tHeadG.rotation.set(0.08, -0.14, 0.04);
+        tabG.add(tHeadG);
+        const tHead = new THREE.Mesh(new THREE.SphereGeometry(0.056, 14, 12), tabMat);
+        tHead.scale.set(1.06, 0.94, 0.98); tHead.castShadow = true; tHeadG.add(tHead);
+        [-1, 1].forEach(side => {
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.046, 4), tabDarkMat);
+          ear.position.set(side * 0.035, 0.056, -0.005);
+          ear.rotation.set(0.10, side * 0.20, -side * 0.22); ear.castShadow = true; tHeadG.add(ear);
+          const inEar = new THREE.Mesh(new THREE.ConeGeometry(0.013, 0.029, 4), tabTanMat);
+          inEar.position.set(side * 0.035, 0.053, 0.004);
+          inEar.rotation.set(0.10, side * 0.20, -side * 0.22); tHeadG.add(inEar);
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.0108, 10, 8), tabEyeMat);
+          eye.scale.set(1.12, 0.88, 0.72); eye.position.set(side * 0.021, 0.010, 0.049); tHeadG.add(eye);
+          const pupil = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.012, 0.004), tabPupilMat);
+          pupil.position.set(side * 0.021, 0.010, 0.056); tHeadG.add(pupil);
+          const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.017, 8, 6), tabTanMat);
+          cheek.position.set(side * 0.014, -0.012, 0.046); tHeadG.add(cheek);
+        });
+        const tNose = new THREE.Mesh(new THREE.SphereGeometry(0.0075, 8, 6), tabNoseMat);
+        tNose.scale.set(1.2, 0.85, 0.8); tNose.position.set(0, -0.005, 0.058); tHeadG.add(tNose);
+
+        // Cola atigrada colgando ligeramente por el borde derecho de la cama superior
+        const tabTailCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0.005, 0.052, -0.115),
+          new THREE.Vector3(0.088, 0.056, -0.110),
+          new THREE.Vector3(0.145, 0.028, -0.068),
+          new THREE.Vector3(0.168, -0.042, -0.035),
+          new THREE.Vector3(0.162, -0.118, -0.015)
+        ]);
+        const tabTail = new THREE.Mesh(new THREE.TubeGeometry(tabTailCurve, 20, 0.0155, 8, false), tabMat);
+        tabTail.castShadow = true; tabG.add(tabTail);
+        const tabTailTip = new THREE.Mesh(new THREE.SphereGeometry(0.015, 8, 6), tabDarkMat);
+        tabTailTip.position.set(0.162, -0.118, -0.015); tabG.add(tabTailTip);
       } else if (kind === 'swivelchair') {
         const tex = getSalonTexCache();
         const r = Math.min(wM, dM) * 0.5;
