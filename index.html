@@ -1093,11 +1093,16 @@
 
       <!-- ==================== PANEL PESTAÑA 2: MUEBLES Y SETUPS 2D ==================== -->
       <div id="panel-muebles" class="hidden space-y-4">
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btn-default-hab1-2d" class="py-2 px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btn-default-hab1-2d" class="py-1.5 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold shadow-sm transition">
             Preset ADRIA (Hab. 1)
           </button>
-          <button id="btn-preset-4setups" class="py-2 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
+          <button id="btn-preset-hab3-emo-2d" class="py-1.5 px-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-purple-200 border border-purple-500/40 text-[11px] font-semibold shadow-sm transition">
+            Preset Hab. 3 (Emo)
+          </button>
+        </div>
+        <div class="grid grid-cols-1 gap-1.5">
+          <button id="btn-preset-4setups" class="py-1.5 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
             Cargar 4 Setups Grandes
           </button>
         </div>
@@ -1336,9 +1341,10 @@
           <!-- Presets opcionales y vaciado -->
           <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-200">
             <button id="btn-3d-default-hab1" class="py-1.5 px-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-semibold transition">Preset ADRIA</button>
+            <button id="btn-3d-preset-hab3-emo" class="py-1.5 px-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-purple-200 border border-purple-500/40 text-[10px] font-semibold transition">Preset Hab. 3 (Emo)</button>
             <button id="btn-3d-preset-4setups" class="py-1.5 px-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-semibold transition">4 Setups</button>
             <button id="btn-3d-add-rads" class="py-1.5 px-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-[10px] font-semibold transition">+ Radiadores</button>
-            <button id="btn-3d-clear-scope" class="py-1.5 px-1.5 rounded-lg bg-white hover:bg-red-50 border border-red-200 text-red-600 text-[10px] font-semibold transition">Vaciar vista</button>
+            <button id="btn-3d-clear-scope" class="col-span-2 py-1.5 px-1.5 rounded-lg bg-white hover:bg-red-50 border border-red-200 text-red-600 text-[10px] font-semibold transition">Vaciar vista</button>
           </div>
         </div>
 
@@ -1862,6 +1868,7 @@
     const FURN_CATALOG = {
       camas: [
         { name: "Low-Bed 200×105", w: 105, h: 200, kind: "lowbed", color: "#d6c7b2" },
+        { name: "Cama Emo 150×190", w: 150, h: 190, kind: "emobed", color: "#18181b" },
         { name: "Cama 135×190", w: 135, h: 190, kind: "bed", color: "#93c5fd" },
         { name: "Cama 105×190", w: 105, h: 190, kind: "bed", color: "#bfdbfe" },
         { name: "Cama 90×190",  w: 90,  h: 190, kind: "bed", color: "#dbeafe" },
@@ -1882,6 +1889,8 @@
         { name: "Sofá Chaise Longue 250×160", w: 250, h: 160, kind: "chaiselongue",  color: "#3f3f46" },
         { name: "Sillón Papasan Ø115",        w: 115, h: 115, kind: "papasan",       color: "#64748b" },
         { name: "Sillón Redondo Ø120",        w: 120, h: 120, kind: "swivelchair",   color: "#27272a" },
+        { name: "Acuario 120×40",             w: 120, h: 40,  kind: "aquarium",      color: "#0e7490" },
+        { name: "Mesa Tocadiscos 80×45",      w: 80,  h: 45,  kind: "vinylstand",    color: "#18181b" },
         { name: "Ventilador Torre Ø30",       w: 30,  h: 30,  kind: "towerfan",      color: "#334155" },
         { name: "Espejo Joyero 42×35",        w: 42,  h: 35,  kind: "jewelrymirror", color: "#cbd5e1" },
         { name: "Radiador Gran 95×18",  w: 95,  h: 18, kind: "radiator", color: "#f8fafc" },
@@ -2323,6 +2332,41 @@
             <line x1="${(-hw + 1.5).toFixed(1)}" y1="${(hh - 1.5).toFixed(1)}" x2="${(hw - 1.5).toFixed(1)}" y2="${(hh - 1.5).toFixed(1)}" stroke="#38bdf8" stroke-width="2.2"/>
             <circle cx="${(hw + 0.5).toFixed(1)}" cy="${(hh - cabD * 0.5 - 2).toFixed(1)}" r="1.2" fill="#475569"/>
           `;
+        } else if (item.kind === 'emobed') {
+          let stripes = '';
+          for (let sy = -hh + hPx * 0.28; sy < hh - 3; sy += 4.2) {
+            stripes += `<line x1="${(-hw + 3).toFixed(1)}" y1="${sy.toFixed(1)}" x2="${(hw - 3).toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#e4e4e7" stroke-width="0.9" opacity="0.72"/>`;
+          }
+          shape = `
+            <rect x="${-hw}" y="${-hh}" width="${wPx}" height="${hPx}" rx="2.5" fill="#18181b" stroke="#09090b" stroke-width="1.4"/>
+            <rect x="${-hw + 2}" y="${-hh + 2}" width="${wPx - 4}" height="${hPx - 4}" rx="1.8" fill="#1f1f24"/>
+            ${stripes}
+            <rect x="${-hw + 5}" y="${-hh + 4}" width="${(wPx - 10) * 0.48}" height="${Math.min(18, hPx * 0.17)}" rx="2.5" fill="#27272a" stroke="#52525b" stroke-width="0.7"/>
+            <rect x="${(hw - 5 - (wPx - 10) * 0.44).toFixed(1)}" y="${-hh + 4}" width="${((wPx - 10) * 0.44).toFixed(1)}" height="${Math.min(18, hPx * 0.17)}" rx="2.5" fill="#3f3f46" stroke="#52525b" stroke-width="0.7"/>
+            <circle cx="${(-hw + 14).toFixed(1)}" cy="${(-hh + 15).toFixed(1)}" r="5.2" fill="#f8fafc" stroke="#18181b" stroke-width="0.8"/>
+            <circle cx="${(-hw + 12.2).toFixed(1)}" cy="${(-hh + 14.5).toFixed(1)}" r="1.2" fill="#09090b"/>
+            <circle cx="${(-hw + 15.8).toFixed(1)}" cy="${(-hh + 14.5).toFixed(1)}" r="1.2" fill="#09090b"/>
+            <circle cx="${(-hw + 7.5).toFixed(1)}" cy="${(-hh + 18).toFixed(1)}" r="3.4" fill="#09090b" stroke="#52525b" stroke-width="0.6"/>
+          `;
+        } else if (item.kind === 'aquarium') {
+          shape = `
+            <rect x="${-hw}" y="${-hh}" width="${wPx}" height="${hPx}" rx="2" fill="#0f172a" stroke="#09090b" stroke-width="1.3"/>
+            <rect x="${-hw + 2.5}" y="${-hh + 2.5}" width="${wPx - 5}" height="${hPx - 5}" rx="1.5" fill="#0891b2" fill-opacity="0.72" stroke="#67e8f9" stroke-width="0.9"/>
+            <ellipse cx="${(-hw * 0.42).toFixed(1)}" cy="0" rx="5.5" ry="3.2" fill="#15803d" opacity="0.85"/>
+            <ellipse cx="${(hw * 0.46).toFixed(1)}" cy="${(-hh * 0.12).toFixed(1)}" rx="5.0" ry="3.0" fill="#16a34a" opacity="0.85"/>
+            <ellipse cx="${(-hw * 0.05).toFixed(1)}" cy="${(hh * 0.12).toFixed(1)}" rx="3.2" ry="1.3" fill="#fb923c"/>
+            <ellipse cx="${(hw * 0.18).toFixed(1)}" cy="${(-hh * 0.18).toFixed(1)}" rx="2.8" ry="1.1" fill="#fde047"/>
+            <line x1="${(-hw + 5).toFixed(1)}" y1="0" x2="${(hw - 5).toFixed(1)}" y2="0" stroke="#e0f2fe" stroke-width="1.1" opacity="0.65"/>
+          `;
+        } else if (item.kind === 'vinylstand') {
+          const discR = Math.min(hw * 0.56, hh * 0.72);
+          shape = `
+            <rect x="${-hw}" y="${-hh}" width="${wPx}" height="${hPx}" rx="2" fill="#18181b" stroke="#09090b" stroke-width="1.3"/>
+            <rect x="${(-hw + 3).toFixed(1)}" y="${(-hh + 2.5).toFixed(1)}" width="${(wPx - 6).toFixed(1)}" height="${(hPx - 5).toFixed(1)}" rx="1.2" fill="#27272a" stroke="#52525b" stroke-width="0.7"/>
+            <circle cx="${(-hw * 0.14).toFixed(1)}" cy="0" r="${discR.toFixed(1)}" fill="#09090b" stroke="#a1a1aa" stroke-width="0.9"/>
+            <circle cx="${(-hw * 0.14).toFixed(1)}" cy="0" r="${(discR * 0.34).toFixed(1)}" fill="#dc2626"/>
+            <line x1="${(hw * 0.56).toFixed(1)}" y1="${(-hh * 0.58).toFixed(1)}" x2="${(hw * 0.22).toFixed(1)}" y2="${(hh * 0.40).toFixed(1)}" stroke="#e4e4e7" stroke-width="1.1"/>
+          `;
         } else if (item.kind === 'radiator') {
           let fins = '';
           const step = Math.max(4.5, wPx / Math.max(4, Math.round(item.w / 11)));
@@ -2348,6 +2392,8 @@
           labelMarkup = `<text x="0" y="${ly}" text-anchor="middle" font-size="${fsz}" font-weight="700" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8" paint-order="stroke" pointer-events="none">${lbl}</text>`;
         } else if (item.kind === 'chaiselongue') {
           labelMarkup = `<text x="${(-hw * 0.18).toFixed(1)}" y="${(-hh + hPx * 0.44).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="700" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8" paint-order="stroke" pointer-events="none">${item.w}×${item.h}</text>`;
+        } else if (item.kind === 'emobed' || item.kind === 'aquarium' || item.kind === 'vinylstand') {
+          labelMarkup = `<text x="0" y="3" text-anchor="middle" font-size="6.0" font-weight="700" fill="#f8fafc" stroke="#09090b" stroke-width="1.8" paint-order="stroke" pointer-events="none">${item.w}×${item.h}</text>`;
         } else if (item.kind === 'tvstand') {
           labelMarkup = `<text x="0" y="${(hh * 0.46).toFixed(1)}" text-anchor="middle" font-size="5.8" font-weight="700" fill="#0f172a" stroke="#f8fafc" stroke-width="1.4" paint-order="stroke" pointer-events="none">${item.w}×${item.h}</text>`;
         } else {
@@ -2522,22 +2568,41 @@
       getDefaultRadiators().forEach(r => {
         addUserFurniture({ name: r.name, w: r.w, h: r.h, kind: 'radiator', color: '#f8fafc' }, r.x, r.y, r.rot, true);
       });
-      // Habitación 1 (2,10×2,42 m; puerta D11 en nicho NE x:3.09..3.65; D12 patio SO): Cama 90×190 Norte horizontal + Escritorio 140×70 Este (0 colisiones)
-      addUserFurniture(FURN_CATALOG.camas[2],  1.93,  11.55, 270, true);
-      addUserFurniture(FURN_CATALOG.setups[0], 2.68,  12.79, 90, true);
+      const findCat = (grp, name) => FURN_CATALOG[grp].find(c => c.name === name) || FURN_CATALOG[grp][0];
+      // Habitación 1 — ADRIA (2,10×2,42 m; puerta D11 en nicho NE x:3.09..3.65; D12 patio SO): Cama 90×190 Norte + Escritorio 140×70 Este (0 colisiones)
+      addUserFurniture(findCat('camas',  'Cama 90×190'),  1.93,  11.55, 270, true);
+      addUserFurniture(findCat('setups', 'Setup 140×70'), 2.68,  12.79, 90, true);
       // Habitación 3 Gran: Cama 135×190 SE + Escritorio 140×70 Norte
-      addUserFurniture(FURN_CATALOG.camas[0],  6.205, 2.48,  0, true);
-      addUserFurniture(FURN_CATALOG.setups[0], 4.65,  1.18,  0, true);
+      addUserFurniture(findCat('camas',  'Cama 135×190'), 6.205, 2.48,  0, true);
+      addUserFurniture(findCat('setups', 'Setup 140×70'), 4.65,  1.18,  0, true);
       // Habitación 2 (3,60×1,94 m; armario x:0.95..1.65; puerta D08 x:0.95..1.78): Cama 105×190 Norte-Este + Escritorio 120×65 Sur
-      addUserFurniture(FURN_CATALOG.camas[1],  3.57,  8.70,  90, true);
-      addUserFurniture(FURN_CATALOG.setups[2], 2.60,  9.74,  180, true);
+      addUserFurniture(findCat('camas',  'Cama 105×190'), 3.57,  8.70,  90, true);
+      addUserFurniture(findCat('setups', 'Setup 120×65'), 2.60,  9.74,  180, true);
       // Habitación 4 Petita: Cama 90×190 Este + Escritorio 120×65 Oeste
-      addUserFurniture(FURN_CATALOG.camas[2],  6.48,  4.40,  0, true);
-      addUserFurniture(FURN_CATALOG.setups[2], 5.475, 5.11,  270, true);
+      addUserFurniture(findCat('camas',  'Cama 90×190'),  6.48,  4.40,  0, true);
+      addUserFurniture(findCat('setups', 'Setup 120×65'), 5.475, 5.11,  270, true);
       selectedFurnId = null;
       syncAppState({ save: true, render2D: true, render3D: true, rebuild3D: true });
     }
+
+    // Preset opcional EXCLUSIVO para Hab. 3 (Gran exterior — Rollo Emo + Acuario; no borra otras habitaciones)
+    function loadHab3EmoPreset(replaceOnlyHab3 = true) {
+      if (replaceOnlyHab3) {
+        userFurniture = userFurniture.filter(it => getRoomForItem(it) !== 'hab3');
+      }
+      const items = [
+        { name: 'Cama Emo 150×190',      w: 150, h: 190, kind: 'emobed',      color: '#18181b', x: 5.93, y: 1.60, rot: 90 },
+        { name: 'Sillón Redondo Ø120',   w: 120, h: 120, kind: 'swivelchair', color: '#27272a', x: 4.20, y: 1.58, rot: 345 },
+        { name: 'Acuario 120×40',        w: 120, h: 40,  kind: 'aquarium',    color: '#0e7490', x: 5.65, y: 3.21, rot: 180 },
+        { name: 'Mesa Tocadiscos 80×45', w: 80,  h: 45,  kind: 'vinylstand',  color: '#18181b', x: 6.66, y: 2.86, rot: 90 }
+      ];
+      items.forEach(item => addUserFurniture(item, item.x, item.y, item.rot, true));
+      selectedFurnId = null;
+      syncAppState({ save: true, render2D: true, render3D: true, rebuild3D: true });
+    }
+
     document.getElementById('btn-default-hab1-2d').addEventListener('click', () => applyDefaultHab1Furniture(true));
+    document.getElementById('btn-preset-hab3-emo-2d').addEventListener('click', () => loadHab3EmoPreset(true));
     document.getElementById('btn-preset-4setups').addEventListener('click', load4SetupsPreset);
     document.getElementById('btn-clear-furn').addEventListener('click', () => {
       userFurniture = [];
@@ -3840,6 +3905,185 @@
         const lock = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.014, 10), darkMetal);
         lock.rotation.z = Math.PI / 2; lock.position.set(cabW / 2 + 0.006, 0.04, cabD * 0.22); cabGroup.add(lock);
         g.add(cabGroup);
+      } else if (kind === 'emobed') {
+        // Cama Emo 150×190: estructura negra mate + nórdico a rayas finas B/N + almohadas carbón + peluche calavera + osito negro
+        const emoStripeTex = mkTex((ctx, S) => {
+          ctx.fillStyle = '#17181c';
+          ctx.fillRect(0, 0, S, S);
+          for (let y = 0; y < S; y += 9) {
+            ctx.strokeStyle = y % 18 === 0 ? '#dcdce0' : '#a1a1aa';
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            for (let x = 0; x <= S; x += 12) {
+              const wy = y + Math.sin(x * 0.08 + y * 0.12) * 1.1;
+              if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+            }
+            ctx.stroke();
+          }
+        }, 2, 2, 128);
+        const frameBlack = new THREE.MeshStandardMaterial({ color: 0x141418, roughness: 0.55 });
+        const charcoalMat = new THREE.MeshStandardMaterial({ color: 0x26262c, roughness: 0.90 });
+        const darkGrayPil = new THREE.MeshStandardMaterial({ color: 0x3b3b44, roughness: 0.90 });
+        const stripeDuvetMat = new THREE.MeshStandardMaterial({ map: emoStripeTex, roughness: 0.88 });
+        // Patas + base + cabecero bajo negro (-Z)
+        [[-wM/2+0.06,-dM/2+0.06],[wM/2-0.06,-dM/2+0.06],[-wM/2+0.06,dM/2-0.06],[wM/2-0.06,dM/2-0.06]].forEach(([lx, lz]) => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.12, 0.055), frameBlack);
+          leg.position.set(lx, 0.06, lz); g.add(leg);
+        });
+        const base = new THREE.Mesh(new THREE.BoxGeometry(wM, 0.16, dM), frameBlack);
+        base.position.y = 0.20; base.castShadow = true; base.receiveShadow = true; g.add(base);
+        const hb = new THREE.Mesh(new THREE.BoxGeometry(wM, 0.84, 0.065), frameBlack);
+        hb.position.set(0, 0.42, -dM / 2 + 0.032); hb.castShadow = true; g.add(hb);
+        const mattress = new THREE.Mesh(new THREE.BoxGeometry(wM - 0.05, 0.19, dM - 0.08), charcoalMat);
+        mattress.position.set(0, 0.375, 0.02); mattress.castShadow = true; mattress.receiveShadow = true; g.add(mattress);
+        // Edredón mullido a rayas horizontales finas blanco/negro
+        const duvetLen = dM * 0.72;
+        const duvet = new THREE.Mesh(new THREE.BoxGeometry(wM + 0.02, 0.085, duvetLen), stripeDuvetMat);
+        duvet.position.set(0, 0.485, dM / 2 - duvetLen / 2 + 0.01); duvet.castShadow = true; duvet.receiveShadow = true; g.add(duvet);
+        // Almohadas oscuras en el cabecero
+        const pMid = mkPlumpPillow3D(Math.min(0.60, wM * 0.42), 0.36, 0.15, charcoalMat);
+        pMid.position.set(0.06, 0.60, -dM / 2 + 0.20); pMid.rotation.x = 0.26; g.add(pMid);
+        const pRight = mkPlumpPillow3D(Math.min(0.46, wM * 0.32), 0.32, 0.12, darkGrayPil);
+        pRight.position.set(wM * 0.31, 0.56, -dM / 2 + 0.22); pRight.rotation.set(0.28, -0.15, 0); g.add(pRight);
+        // Cojín calavera blanca (lado izquierdo cabecero)
+        const skullG = new THREE.Group();
+        skullG.position.set(-wM * 0.24, 0.59, -dM / 2 + 0.24);
+        skullG.rotation.set(-0.18, 0.22, 0.05);
+        const skullWhite = new THREE.MeshStandardMaterial({ color: 0xf4f4f6, roughness: 0.90 });
+        const skullDark = new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.95 });
+        const skHead = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 12), skullWhite);
+        skHead.scale.set(1.06, 0.95, 0.52); skHead.castShadow = true; skullG.add(skHead);
+        const skJaw = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.08, 0.10), skullWhite);
+        skJaw.position.set(0, -0.10, 0); skullG.add(skJaw);
+        [-0.052, 0.052].forEach(ex => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 8), skullDark);
+          eye.scale.set(0.95, 1.15, 0.4); eye.position.set(ex, 0.015, 0.068); skullG.add(eye);
+        });
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.034, 4), skullDark);
+        nose.position.set(0, -0.042, 0.072); skullG.add(nose);
+        g.add(skullG);
+        // Osito de peluche negro junto a la calavera
+        const bearG = new THREE.Group();
+        bearG.position.set(-wM * 0.38, 0.55, -dM / 2 + 0.34);
+        bearG.rotation.y = 0.42;
+        const bearFur = new THREE.MeshStandardMaterial({ color: 0x111114, roughness: 0.96 });
+        const pawMat = new THREE.MeshStandardMaterial({ color: 0x71717a, roughness: 0.9 });
+        const bBody = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), bearFur);
+        bBody.scale.set(0.95, 1.12, 0.85); bBody.position.y = 0.02; bBody.castShadow = true; bearG.add(bBody);
+        const bHead = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), bearFur);
+        bHead.position.set(0, 0.14, 0.01); bHead.castShadow = true; bearG.add(bHead);
+        [-0.052, 0.052].forEach(ex => {
+          const ear = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 6), bearFur);
+          ear.position.set(ex, 0.20, 0); bearG.add(ear);
+          const paw = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), pawMat);
+          paw.position.set(ex * 0.9, -0.04, 0.065); bearG.add(paw);
+        });
+        g.add(bearG);
+      } else if (kind === 'aquarium') {
+        // Acuario panorámico 120×40 sobre mueble negro mate + agua cian luminosa + plantas + rocas + peces + barra LED
+        const standH = 0.72, tankH = 0.48, tankW = wM - 0.02, tankD = dM - 0.02;
+        const standMat = new THREE.MeshStandardMaterial({ color: 0x141519, roughness: 0.52 });
+        const glassMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.26, roughness: 0.06, metalness: 0.15, side: THREE.DoubleSide });
+        const waterMat = trackEmissive(new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x0891b2, transparent: true, opacity: 0.36, roughness: 0.12 }), 0.75, 0.35);
+        furnEmissiveMats3D.push(waterMat);
+        // Mueble base negro con puertas
+        const stand = new THREE.Mesh(new THREE.BoxGeometry(wM, standH, dM), standMat);
+        stand.position.y = standH / 2; stand.castShadow = true; stand.receiveShadow = true; g.add(stand);
+        for (let i = -1; i <= 1; i++) {
+          const hdl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.012, 0.014), sharedMats3D.metal);
+          hdl.position.set(i * (wM * 0.30), standH - 0.08, dM / 2 + 0.006); g.add(hdl);
+        }
+        // Sustrato oscuro + agua interior
+        const gravel = new THREE.Mesh(new THREE.BoxGeometry(tankW - 0.02, 0.055, tankD - 0.02), new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.95 }));
+        gravel.position.y = standH + 0.028; g.add(gravel);
+        const water = new THREE.Mesh(new THREE.BoxGeometry(tankW - 0.024, tankH - 0.07, tankD - 0.024), waterMat);
+        water.position.y = standH + 0.04 + (tankH - 0.07) / 2; g.add(water);
+        // Rocas volcánicas y tronco sumergido
+        const rockMat = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.92 });
+        [[-wM*0.26, 0.09, -0.02, 0.11], [-wM*0.18, 0.06, 0.04, 0.07], [wM*0.24, 0.08, -0.03, 0.095]].forEach(([rx, ry, rz, rr]) => {
+          const rk = new THREE.Mesh(new THREE.DodecahedronGeometry(rr, 0), rockMat);
+          rk.scale.set(1.2, 0.75, 0.9); rk.position.set(rx, standH + ry, rz); g.add(rk);
+        });
+        const woodBranch = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.028, 0.44, 7), new THREE.MeshStandardMaterial({ color: 0x4a3525, roughness: 0.88 }));
+        woodBranch.position.set(-0.04, standH + 0.16, -0.02); woodBranch.rotation.set(0.15, 0.2, -1.08); g.add(woodBranch);
+        // Plantas acuáticas verdes vibrantes
+        const aquaPlantA = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.75 });
+        const aquaPlantB = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.75 });
+        [-wM*0.38, -wM*0.30, -wM*0.08, wM*0.14, wM*0.32, wM*0.40].forEach((px, idx) => {
+          const ph = 0.22 + (idx % 3) * 0.07;
+          const stem = new THREE.Mesh(new THREE.ConeGeometry(0.042, ph, 6), idx % 2 === 0 ? aquaPlantA : aquaPlantB);
+          stem.position.set(px, standH + 0.05 + ph / 2, (idx % 2 === 0 ? -0.05 : 0.04)); g.add(stem);
+        });
+        // Pececitos tropicales luminosos
+        const fishCols = [0xfb923c, 0x38bdf8, 0xfde047, 0xf472b6, 0x34d399];
+        [[-0.24, 0.30, 0.04], [-0.05, 0.26, -0.02], [0.12, 0.34, 0.05], [0.28, 0.24, 0.01], [-0.14, 0.18, 0.06]].forEach(([fx, fy, fz], idx) => {
+          const fish = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), new THREE.MeshStandardMaterial({ color: fishCols[idx], emissive: fishCols[idx], emissiveIntensity: 0.35, roughness: 0.4 }));
+          fish.scale.set(1.9, 0.85, 0.45); fish.position.set(fx, standH + fy, fz); g.add(fish);
+        });
+        // Cristal perimetral rimless + aristas
+        const tankGlass = new THREE.Mesh(new THREE.BoxGeometry(tankW, tankH, tankD), glassMat);
+        tankGlass.position.y = standH + tankH / 2; g.add(tankGlass);
+        // Soportes + barra LED superior brillante
+        [-tankW / 2 + 0.05, tankW / 2 - 0.05].forEach(lx => {
+          const br = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.06, 0.024), darkMetal);
+          br.position.set(lx, standH + tankH + 0.03, 0); g.add(br);
+        });
+        const ledBar = new THREE.Mesh(new THREE.BoxGeometry(tankW - 0.06, 0.022, 0.065), darkMetal);
+        ledBar.position.set(0, standH + tankH + 0.062, 0); ledBar.castShadow = true; g.add(ledBar);
+        const ledGlow = trackEmissive(new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x22d3ee, roughness: 0.2 }), 2.2, 0.85);
+        furnEmissiveMats3D.push(ledGlow);
+        const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(tankW - 0.10, 0.008, 0.044), ledGlow);
+        ledStrip.position.set(0, standH + tankH + 0.049, 0); g.add(ledStrip);
+        // Luz ambiental cian del acuario
+        const aqLight = new THREE.PointLight(0x22d3ee, 0.95, 2.9);
+        aqLight.position.set(0, standH + tankH * 0.65, dM * 0.45);
+        g.add(aqLight);
+      } else if (kind === 'vinylstand') {
+        // Mueble tocadiscos / hi-fi 80×45 con vinilos abajo, amplificador y giradiscos arriba
+        const h = 0.74;
+        const rackBlack = new THREE.MeshStandardMaterial({ color: 0x16161a, roughness: 0.52 });
+        const silverTrim = new THREE.MeshStandardMaterial({ color: 0xb8bcc6, metalness: 0.65, roughness: 0.30 });
+        const vinylMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0c, roughness: 0.25, metalness: 0.2 });
+        // Estructura metálica 4 patas + 3 baldas
+        [[-wM/2+0.025,-dM/2+0.025],[wM/2-0.025,-dM/2+0.025],[-wM/2+0.025,dM/2-0.025],[wM/2-0.025,dM/2-0.025]].forEach(([lx, lz]) => {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.028, h, 0.028), silverTrim);
+          post.position.set(lx, h / 2, lz); post.castShadow = true; g.add(post);
+        });
+        [0.08, 0.44, h - 0.015].forEach(sy => {
+          const sh = new THREE.Mesh(new THREE.BoxGeometry(wM, 0.024, dM), rackBlack);
+          sh.position.y = sy; sh.castShadow = true; sh.receiveShadow = true; g.add(sh);
+        });
+        // Balda inferior: discos de vinilo 12" en fila
+        const lpCols = [0x18181b, 0x7f1d1d, 0x312e81, 0x3f3f46, 0xd4d4d8, 0x581c87, 0x27272a, 0x991b1b, 0x1e293b, 0x52525b, 0x111827, 0x4c1d95];
+        const nLps = 12;
+        for (let i = 0; i < nLps; i++) {
+          const lx = -wM * 0.42 + i * ((wM * 0.76) / nLps);
+          const lp = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.31, Math.min(0.32, dM - 0.08)), new THREE.MeshStandardMaterial({ color: lpCols[i % lpCols.length], roughness: 0.72 }));
+          lp.position.set(lx, 0.092 + 0.155, 0); lp.rotation.z = i === nLps - 1 ? -0.14 : 0; g.add(lp);
+        }
+        // Balda media: amplificador hi-fi negro con diales plateados y LED
+        const amp = new THREE.Mesh(new THREE.BoxGeometry(wM * 0.78, 0.13, dM * 0.78), new THREE.MeshStandardMaterial({ color: 0x111216, roughness: 0.42, metalness: 0.35 }));
+        amp.position.set(0, 0.452 + 0.065, 0); amp.castShadow = true; g.add(amp);
+        [-wM*0.26, wM*0.20, wM*0.28].forEach(kx => {
+          const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.018, 10), silverTrim);
+          knob.rotation.x = Math.PI / 2; knob.position.set(kx, 0.517, dM * 0.39 + 0.008); g.add(knob);
+        });
+        const ampLed = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.008, 0.006), trackEmissive(new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444 }), 1.5, 0.4));
+        ampLed.position.set(-wM * 0.06, 0.53, dM * 0.39 + 0.004); g.add(ampLed);
+        // Parte superior: tocadiscos con disco de vinilo, brazo y tapa acrílica abierta
+        const ttW = Math.min(0.46, wM * 0.68), ttD = Math.min(0.36, dM * 0.82);
+        const plinth = new THREE.Mesh(new THREE.BoxGeometry(ttW, 0.048, ttD), rackBlack);
+        plinth.position.set(0, h + 0.024, 0); plinth.castShadow = true; g.add(plinth);
+        const platter = new THREE.Mesh(new THREE.CylinderGeometry(ttD * 0.41, ttD * 0.41, 0.012, 24), silverTrim);
+        platter.position.set(-ttW * 0.10, h + 0.054, 0); g.add(platter);
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(ttD * 0.39, ttD * 0.39, 0.004, 24), vinylMat);
+        disc.position.set(-ttW * 0.10, h + 0.062, 0); g.add(disc);
+        const lbl = new THREE.Mesh(new THREE.CylinderGeometry(ttD * 0.13, ttD * 0.13, 0.005, 16), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 }));
+        lbl.position.set(-ttW * 0.10, h + 0.063, 0); g.add(lbl);
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, ttD * 0.56, 6), silverTrim);
+        arm.rotation.x = Math.PI / 2; arm.rotation.z = 0.28; arm.position.set(ttW * 0.26, h + 0.072, 0); g.add(arm);
+        const dustCover = new THREE.Mesh(new THREE.BoxGeometry(ttW, 0.006, ttD), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.24, roughness: 0.12 }));
+        dustCover.position.set(0, h + 0.16, -ttD * 0.36); dustCover.rotation.x = -0.82; g.add(dustCover);
       } else if (kind === 'radiator') {
         const radMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3, metalness: 0.18 });
         const bodyH = 0.60;
@@ -4638,11 +4882,112 @@
       const cabMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.48 });
       const darkAppMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.3 });
 
-      // Armarios empotrados (Hab 3: 2.70 m en techo 2.75 m; Hab 2 y Hab 1: 2.22 m en techos 2.25 m)
+      // Armarios empotrados (Hab 3: 2.70 m en techo 2.75 m + Decoración Emo pared Este cutaway-aware)
       addFixtureGroup(['hab3'], [], g => {
         const w3 = new THREE.Mesh(new THREE.BoxGeometry(0.47, 2.70, 2.50), cabMat);
         w3.position.set(2.96 + 0.235, 1.35, 0.87 + 1.25); w3.castShadow = true; g.add(w3);
         tallFixtureRecords3D.push({ mesh: w3, fullH: 2.70, fullY: 1.35, mode: 'scale', room: 'hab3', wallNormal: [-1, 0] });
+
+        // Decoración pared Este Hab. 3 (tapiz gótico oscuro + espada medieval vertical + grid 3×3 vinilos emo + tira LED)
+        const hab3EmoDecor3D = new THREE.Group();
+        const emoEastWall = new THREE.Group();
+        // Muro Este x=6.93 t=0.12 -> cara interior x=6.87; colocamos a ras en x=6.862 mirando al Oeste (-X)
+        emoEastWall.position.set(6.862, 0, 0);
+        emoEastWall.rotation.y = -Math.PI / 2;
+
+        // 1. Tapiz gótico medieval oscuro (0.68 × 0.95 m) en z=1.24 (local X = -1.24 tras rotation.y = -PI/2 -> ojo: local +X va hacia +Z!)
+        // Comprobación: Ry(-PI/2) mapea local (lx, ly, lz) -> mundo (6.862 - lz, ly, lx)! Así local X = mundo Z, local Z = -mundo X (hacia adentro de la sala!)
+        const tapTex = mkTex((ctx, S) => {
+          ctx.fillStyle = '#181a1d'; ctx.fillRect(0, 0, S, S);
+          ctx.strokeStyle = '#3f3f46'; ctx.lineWidth = 10; ctx.strokeRect(10, 10, S - 20, S - 20);
+          ctx.strokeStyle = '#52525b'; ctx.lineWidth = 2; ctx.strokeRect(20, 20, S - 40, S - 40);
+          // Silueta bosque gótico + luna + castillo medieval monocromo
+          ctx.fillStyle = '#d4d4d8'; ctx.beginPath(); ctx.arc(S * 0.5, S * 0.28, 22, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#27272a';
+          ctx.beginPath(); ctx.moveTo(22, S - 22); ctx.lineTo(22, S * 0.58); ctx.lineTo(S * 0.35, S * 0.44); ctx.lineTo(S * 0.52, S * 0.54); ctx.lineTo(S * 0.70, S * 0.40); ctx.lineTo(S - 22, S * 0.56); ctx.lineTo(S - 22, S - 22); ctx.closePath(); ctx.fill();
+          // Ramas oscuras retorcidas
+          ctx.strokeStyle = '#09090b'; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(S * 0.32, S - 22); ctx.quadraticCurveTo(S * 0.30, S * 0.50, S * 0.24, S * 0.24); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(S * 0.30, S * 0.48); ctx.lineTo(S * 0.54, S * 0.32); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(S * 0.28, S * 0.38); ctx.lineTo(S * 0.14, S * 0.26); ctx.stroke();
+          // Cenefa ornamentada inferior
+          for (let rx = 28; rx < S - 28; rx += 16) {
+            ctx.fillStyle = '#71717a'; ctx.fillRect(rx, S - 36, 8, 8);
+          }
+        }, 1, 1, 256);
+        const tapCloth = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.95), new THREE.MeshStandardMaterial({ map: tapTex, roughness: 0.92, side: THREE.DoubleSide }));
+        tapCloth.position.set(1.26, 1.92, 0); emoEastWall.add(tapCloth);
+        const tapRod = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.76, 8), sharedMats3D.metal);
+        tapRod.rotation.z = Math.PI / 2; tapRod.position.set(1.26, 2.405, 0.008); emoEastWall.add(tapRod);
+
+        // 2. Espada medieval vertical (~1.05 m alto) montada junto al tapiz en z=1.80
+        const swordG = new THREE.Group();
+        swordG.position.set(1.80, 1.90, 0.012);
+        const bladeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.88, roughness: 0.18 });
+        const hiltMat = new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.55, roughness: 0.38 });
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.76, 0.008), bladeMat);
+        blade.position.y = -0.06; swordG.add(blade);
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.10, 4), bladeMat);
+        tip.rotation.x = Math.PI; tip.rotation.y = Math.PI / 4; tip.position.y = -0.49; swordG.add(tip);
+        const guard = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.022, 0.018), hiltMat);
+        guard.position.y = 0.32; swordG.add(guard);
+        const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.015, 0.18, 8), hiltMat);
+        grip.position.y = 0.42; swordG.add(grip);
+        const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), bladeMat);
+        pommel.position.y = 0.52; swordG.add(pommel);
+        emoEastWall.add(swordG);
+
+        // 3. Galería 3×3 de portadas de vinilos emo/rock monocromos (z=2.14..2.98, y=1.48..2.32 sobre cama/tocadiscos)
+        const vinylCoverPals = [
+          ['#18181b', '#e4e4e7'], ['#27272a', '#ef4444'], ['#09090b', '#a855f7'],
+          ['#3f3f46', '#fafafa'], ['#141418', '#94a3b8'], ['#1f1224', '#c084fc'],
+          ['#111827', '#f43f5e'], ['#18181b', '#d4d4d8'], ['#0f172a', '#38bdf8']
+        ];
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            const idx = r * 3 + c;
+            const [bg, fg] = vinylCoverPals[idx];
+            const covTex = mkTex((ctx, S) => {
+              ctx.fillStyle = bg; ctx.fillRect(0, 0, S, S);
+              ctx.strokeStyle = fg; ctx.fillStyle = fg; ctx.lineWidth = 3;
+              if (idx % 3 === 0) {
+                ctx.beginPath(); ctx.arc(S * 0.5, S * 0.52, S * 0.24, 0, Math.PI * 2); ctx.stroke();
+                ctx.fillRect(S * 0.2, S * 0.16, S * 0.6, 4);
+              } else if (idx % 3 === 1) {
+                ctx.beginPath(); ctx.moveTo(S * 0.5, S * 0.2); ctx.lineTo(S * 0.8, S * 0.78); ctx.lineTo(S * 0.2, S * 0.78); ctx.closePath(); ctx.stroke();
+              } else {
+                ctx.fillRect(S * 0.24, S * 0.26, S * 0.52, S * 0.36);
+                ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(S * 0.5, S * 0.44, S * 0.12, 0, Math.PI * 2); ctx.fill();
+              }
+            }, 1, 1, 64);
+            const cov = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.25, 0.008), new THREE.MeshStandardMaterial({ map: covTex, roughness: 0.75 }));
+            cov.position.set(2.26 + c * 0.29, 2.22 - r * 0.29, 0.004);
+            emoEastWall.add(cov);
+          }
+        }
+
+        // 4. Tira LED ambiente morada/carmesí en zona alta pared Este (y=2.60)
+        const emoLedMat = trackEmissive(new THREE.MeshStandardMaterial({ color: 0xe9d5ff, emissive: 0xa855f7, roughness: 0.25 }), 2.0, 0.45);
+        furnEmissiveMats3D.push(emoLedMat);
+        const ledEast = new THREE.Mesh(new THREE.BoxGeometry(2.36, 0.018, 0.014), emoLedMat);
+        ledEast.position.set(2.12, 2.60, 0.008); emoEastWall.add(ledEast);
+
+        hab3EmoDecor3D.add(emoEastWall);
+        tallFixtureRecords3D.push({ mesh: emoEastWall, mode: 'hide-on-wall-cut', room: 'hab3', wallNormal: [1, 0] });
+
+        // Tira LED morada pared Norte (y=2.60, z=0.862)
+        const ledNorth = new THREE.Mesh(new THREE.BoxGeometry(3.25, 0.018, 0.014), emoLedMat);
+        ledNorth.position.set(5.18, 2.60, 0.868);
+        hab3EmoDecor3D.add(ledNorth);
+        tallFixtureRecords3D.push({ mesh: ledNorth, mode: 'hide-on-wall-cut', room: 'hab3', wallNormal: [0, -1] });
+
+        // Luz ambiente morada suave Hab. 3 (solo noche RGB)
+        const emoMoodLight = new THREE.PointLight(0xa855f7, 0.85, 4.2);
+        emoMoodLight.position.set(5.6, 2.35, 2.1);
+        hab3EmoDecor3D.add(emoMoodLight);
+        rgbLights3D.push(emoMoodLight);
+
+        g.add(hab3EmoDecor3D);
       });
       addFixtureGroup(['hab2'], [], g => {
         // Armario empotrado NO: fondo exacto 0.70 m (cara interior pared 0.99 -> frente 1.65 m; deja 2.90 m hasta pared Este 4.55 m)
@@ -6331,6 +6676,7 @@
       spawnFurnitureInRoom({ name, w, h, kind: 'box', color }, get3DSpawnTargetRoom());
     });
     document.getElementById('btn-3d-default-hab1').addEventListener('click', () => applyDefaultHab1Furniture(true));
+    document.getElementById('btn-3d-preset-hab3-emo').addEventListener('click', () => loadHab3EmoPreset(true));
     document.getElementById('btn-3d-preset-4setups').addEventListener('click', load4SetupsPreset);
     document.getElementById('btn-3d-add-rads').addEventListener('click', addDefaultRadiators);
     document.getElementById('btn-3d-clear-scope').addEventListener('click', () => {
