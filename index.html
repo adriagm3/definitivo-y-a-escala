@@ -191,8 +191,8 @@
         </div>
       </div>
 
-      <!-- Selector de las 3 pestañas principales -->
-      <nav class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1 w-full md:w-auto shrink-0" aria-label="Vistas principales">
+      <!-- Selector de las 4 pestañas principales -->
+      <nav class="grid grid-cols-2 sm:grid-cols-4 bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1 w-full md:w-auto shrink-0" aria-label="Vistas principales">
         <button data-main-tab="medidas" class="main-tab-btn px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg bg-slate-900 text-white shadow-sm transition text-center">
           1. Medidas y Plano
         </button>
@@ -201,6 +201,9 @@
         </button>
         <button data-main-tab="comparativa3d" class="main-tab-btn px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/70 transition text-center">
           3. Planificador 3D
+        </button>
+        <button data-main-tab="paseo3d" class="main-tab-btn px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/70 transition text-center">
+          4. Paseo 3D
         </button>
       </nav>
 
@@ -886,11 +889,13 @@
         </div>
       </div>
 
-      <!-- ============ CONTENEDOR LIENZO 3D (PESTAÑA 3) ============ -->
+      <!-- ============ CONTENEDOR LIENZO 3D (PESTAÑAS 3 Y 4) ============ -->
       <div id="canvas-3d-container" class="hidden relative w-full h-full bg-slate-950 overflow-hidden">
         <canvas id="three-canvas" class="block w-full h-full outline-none" style="touch-action: none;"></canvas>
         <div id="labels-3d-overlay" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
 
+        <!-- HUD EXCLUSIVO PESTAÑA 3: PLANIFICADOR 3D -->
+        <div id="hud-planner-3d">
         <!-- Barra superior izquierda: Selector de estancia, comparativa Hab. 1 (condicional) y cámaras -->
         <div class="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-1.5 max-w-[calc(100%-24px)]">
           <!-- Selector rápido de ámbito 3D -->
@@ -935,6 +940,57 @@
         <!-- Ayuda interacción Sims 3D -->
         <div class="absolute bottom-3 left-3 z-20 bg-slate-900/85 backdrop-blur border border-slate-700/80 rounded-lg px-2.5 py-1 text-[10px] text-slate-300 pointer-events-none">
           Clic/arrastra mueble para moverlo · Arrastra suelo para rotar · Doble clic en sala para entrar · R rotar · Supr borrar
+        </div>
+        </div>
+
+        <!-- HUD EXCLUSIVO PESTAÑA 4: PASEO 3D (VIDEOJUEGO 1ª PERSONA) -->
+        <div id="hud-paseo3d" class="hidden absolute inset-0 pointer-events-none z-20 select-none">
+          <!-- Top-left: Estancia actual + Techo real -->
+          <div class="absolute top-3 left-3 flex flex-wrap items-center gap-2 max-w-[calc(100%-24px)] pointer-events-auto">
+            <div id="paseo-room-pill" class="bg-slate-900/90 backdrop-blur border border-slate-700/80 text-white px-3 py-1.5 rounded-xl shadow-lg flex items-center gap-2 text-xs font-semibold">
+              <span id="paseo-room-text">📍 Rellano / Entrada · Techo: 2,25 m</span>
+            </div>
+            <button id="btn-paseo-hud-play" type="button" class="bg-blue-600/95 hover:bg-blue-500 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-semibold shadow-lg border border-blue-400/40 transition">
+              🎮 Jugar / Bloquear ratón
+            </button>
+          </div>
+
+          <!-- Center subtle crosshair dot -->
+          <div id="paseo-crosshair" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-white/80 ring-2 ring-slate-900/60 shadow transition-opacity"></div>
+
+          <!-- Center-bottom interactive door prompt -->
+          <button id="paseo-door-prompt" type="button" class="hidden pointer-events-auto absolute left-1/2 bottom-20 -translate-x-1/2 bg-slate-900/92 hover:bg-slate-800 backdrop-blur text-amber-200 border border-amber-400/60 px-3.5 py-1.5 rounded-xl shadow-xl text-xs font-semibold tracking-wide transition">
+            [E] Abrir / Cerrar: Puerta Entrada
+          </button>
+
+          <!-- Subtle clickable play overlay (auto-dismisses on first click/drag/key) -->
+          <div id="paseo-play-overlay" class="pointer-events-auto absolute inset-0 flex items-center justify-center bg-slate-950/25 backdrop-blur-[1px] transition-opacity cursor-pointer">
+            <div class="bg-slate-900/90 border border-slate-600/80 rounded-2xl px-5 py-4 text-center shadow-2xl max-w-xs space-y-2">
+              <div class="text-sm font-bold text-white">🚪 Paseo en Primera Persona</div>
+              <p class="text-[11px] text-slate-300 leading-snug">
+                Clic para bloquear ratón (o arrastra para mirar).<br>
+                <span class="font-mono-cad text-amber-300">W A S D</span> / Flechas mover · <span class="font-mono-cad text-amber-300">Shift</span> correr · <span class="font-mono-cad text-amber-300">E</span> puertas
+              </p>
+              <div class="inline-block px-3.5 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold shadow">
+                🎮 Entrar al piso
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom-left: Compact touch/click D-Pad -->
+          <div class="pointer-events-auto absolute bottom-3 left-3 bg-slate-900/80 backdrop-blur border border-slate-700/80 rounded-xl p-1.5 shadow-lg grid grid-cols-3 gap-1" style="touch-action:none;">
+            <button data-walk-pad="turnL" type="button" title="Girar izquierda" class="walk-pad-btn w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 active:bg-blue-600 text-slate-200 text-xs font-bold flex items-center justify-center">↺</button>
+            <button data-walk-pad="fwd"   type="button" title="Avanzar (W)"     class="walk-pad-btn w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 active:bg-blue-600 text-white text-xs font-bold flex items-center justify-center">▲</button>
+            <button data-walk-pad="turnR" type="button" title="Girar derecha"   class="walk-pad-btn w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 active:bg-blue-600 text-slate-200 text-xs font-bold flex items-center justify-center">↻</button>
+            <button data-walk-pad="left"  type="button" title="Izquierda (A)"   class="walk-pad-btn w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 active:bg-blue-600 text-white text-xs font-bold flex items-center justify-center">◄</button>
+            <button data-walk-pad="back"  type="button" title="Retroceder (S)"  class="walk-pad-btn w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 active:bg-blue-600 text-white text-xs font-bold flex items-center justify-center">▼</button>
+            <button data-walk-pad="right" type="button" title="Derecha (D)"     class="walk-pad-btn w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 active:bg-blue-600 text-white text-xs font-bold flex items-center justify-center">►</button>
+          </div>
+
+          <!-- Bottom-right: Live 2D Minimap -->
+          <div class="pointer-events-none absolute bottom-3 right-3 bg-slate-900/88 backdrop-blur border border-slate-700/80 rounded-xl p-1.5 shadow-xl">
+            <canvas id="paseo-minimap" width="136" height="232" class="block w-[112px] h-[192px] sm:w-[136px] sm:h-[232px] rounded-lg"></canvas>
+          </div>
         </div>
       </div>
     </section>
@@ -1495,12 +1551,100 @@
           </div>
         </div>
       </div>
+
+      <!-- ==================== PANEL PESTAÑA 4: PASEO 3D (PRIMERA PERSONA) ==================== -->
+      <div id="panel-paseo3d" class="hidden space-y-4">
+        <!-- 1. Controles de juego -->
+        <div class="bg-slate-900 text-white rounded-xl p-3.5 space-y-2.5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400">Paseo en 1ª Persona</h2>
+            <span id="paseo-panel-ceil" class="font-mono-cad text-[10px] bg-slate-800 border border-slate-700 px-2 py-0.5 rounded text-amber-300">Techo 2,25 m</span>
+          </div>
+          <button id="btn-paseo-play" type="button" class="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow transition">
+            🎮 Jugar / Bloquear ratón
+          </button>
+          <button id="btn-paseo-reset-door" type="button" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-semibold transition">
+            🚪 Empezar en la Puerta
+          </button>
+          <p class="text-[10.5px] text-slate-400 leading-snug">
+            <strong class="text-slate-200">WASD / Flechas</strong> caminar · <strong class="text-slate-200">Shift</strong> correr · <strong class="text-slate-200">Ratón / Arrastrar</strong> mirar · <strong class="text-slate-200">E</strong> abrir/cerrar puerta · <strong class="text-slate-200">ESC</strong> soltar ratón.
+          </p>
+        </div>
+
+        <!-- 2. Teletransporte rápido por estancia -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600">Teletransporte rápido</h2>
+            <span class="font-mono-cad text-[10px] text-slate-400">12 zonas</span>
+          </div>
+          <div id="paseo-teleport-grid" class="grid grid-cols-2 gap-1.5">
+            <button data-tp="entrada" type="button" class="paseo-tp-btn py-1.5 px-2 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 text-[11px] font-semibold text-left transition">🚪 Entrada</button>
+            <button data-tp="salon"   type="button" class="paseo-tp-btn py-1.5 px-2 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 text-[11px] font-semibold text-left transition">🛋️ Saló</button>
+            <button data-tp="cocina"  type="button" class="paseo-tp-btn py-1.5 px-2 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 text-[11px] font-semibold text-left transition">🍳 Cocina</button>
+            <button data-tp="hab1"    type="button" class="paseo-tp-btn py-1.5 px-2 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 text-[11px] font-semibold text-left transition">🛏️ Hab. 1 ADRIA</button>
+            <button data-tp="hab2"    type="button" class="paseo-tp-btn py-1.5 px-2 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 text-[11px] font-semibold text-left transition">🛏️ Hab. 2 TAZ</button>
+            <button data-tp="hab3"    type="button" class="paseo-tp-btn py-1.5 px-2 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 text-[11px] font-semibold text-left transition">🎸 Hab. 3 WESO EMO</button>
+            <button data-tp="hab4"    type="button" class="paseo-tp-btn py-1.5 px-2 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 text-[11px] font-semibold text-left transition">🛏️ Hab. 4 YAHIZA</button>
+            <button data-tp="bano"    type="button" class="paseo-tp-btn py-1.5 px-2 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 text-[11px] font-semibold text-left transition">🚿 Baño</button>
+            <button data-tp="aseo"    type="button" class="paseo-tp-btn py-1.5 px-2 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 text-[11px] font-semibold text-left transition">🚽 Aseo</button>
+            <button data-tp="galeria" type="button" class="paseo-tp-btn py-1.5 px-2 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 text-[11px] font-semibold text-left transition">🧺 Galería</button>
+            <button data-tp="balcon"  type="button" class="paseo-tp-btn py-1.5 px-2 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 text-[11px] font-semibold text-left transition">🌿 Balcón</button>
+            <button data-tp="patio"   type="button" class="paseo-tp-btn py-1.5 px-2 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 text-[11px] font-semibold text-left transition">🪴 Patio</button>
+          </div>
+        </div>
+
+        <!-- 3. Opciones de cámara y movimiento -->
+        <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-3 text-xs shadow-sm">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Ajustes de Paseo</h2>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-medium text-slate-700">Altura de ojos</span>
+              <span id="lbl-paseo-eye" class="font-mono-cad font-bold text-slate-900">1,65 m</span>
+            </div>
+            <input id="slider-paseo-eye" type="range" min="1.50" max="1.85" step="0.01" value="1.65" class="w-full accent-blue-600 cursor-pointer">
+          </div>
+          <label class="flex items-center justify-between cursor-pointer select-none">
+            <span class="font-medium text-slate-700">Puertas automáticas al acercarse</span>
+            <input type="checkbox" id="toggle-paseo-autodoors" checked class="w-4 h-4 accent-blue-600 rounded">
+          </label>
+          <label class="flex items-center justify-between cursor-pointer select-none">
+            <span class="font-medium text-slate-700">Balanceo suave al caminar (Head-Bob)</span>
+            <input type="checkbox" id="toggle-paseo-headbob" checked class="w-4 h-4 accent-blue-600 rounded">
+          </label>
+        </div>
+
+        <!-- 4. Ambiente, Suelo y Mobiliario en vivo -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5 text-xs">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Ambiente y Mobiliario</h2>
+          <button id="btn-paseo-lighting" type="button" class="w-full py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold transition shadow-sm">
+            Modo Cálido (Noche)
+          </button>
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-semibold text-slate-600">Suelo interior (sin terrazas)</div>
+            <div class="grid grid-cols-3 gap-1 bg-slate-200/70 p-1 rounded-lg" role="group" aria-label="Suelo Paseo 3D">
+              <button id="btn-paseo-floor-original" data-floor-mode="original" type="button" aria-pressed="true" class="floor-mode-btn panel-floor-btn py-1 px-1 text-[10.5px] font-semibold rounded-md transition">Original</button>
+              <button id="btn-paseo-floor-rojizo" data-floor-mode="vinilo-rojizo" type="button" aria-pressed="false" class="floor-mode-btn panel-floor-btn py-1 px-1 text-[10.5px] font-semibold rounded-md flex items-center justify-center gap-1 transition">
+                <span class="w-2 h-2 rounded-sm inline-block border border-amber-950/40 shrink-0" style="background:linear-gradient(135deg,#843b26,#4b1d12)"></span>
+                <span>V. Rojizo</span>
+              </button>
+              <button id="btn-paseo-floor-roble" data-floor-mode="vinilo-roble" type="button" aria-pressed="false" class="floor-mode-btn panel-floor-btn py-1 px-1 text-[10.5px] font-semibold rounded-md flex items-center justify-center gap-1 transition">
+                <span class="w-2 h-2 rounded-sm inline-block border border-stone-700/40 shrink-0" style="background:linear-gradient(135deg,#927f70,#5d4d41)"></span>
+                <span>V. Roble</span>
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 pt-1">
+            <button id="btn-paseo-preset-all" type="button" class="py-2 px-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-sm transition">✨ Cargar Todo el Piso</button>
+            <button id="btn-paseo-clear" type="button" class="py-2 px-2 rounded-lg bg-white hover:bg-red-50 border border-red-200 text-red-600 text-[11px] font-semibold transition">Vaciar piso</button>
+          </div>
+        </div>
+      </div>
     </aside>
   </main>
 
   <script>
     // =========================================================================
-    // SECCIÓN 1: GESTIÓN DE LAS 3 PESTAÑAS PRINCIPALES Y ESTADO COMPARTIDO
+    // SECCIÓN 1: GESTIÓN DE LAS 4 PESTAÑAS PRINCIPALES Y ESTADO COMPARTIDO
     // =========================================================================
     let activeMainTab = 'medidas';
     let threeInitialized = false;
@@ -1509,7 +1653,12 @@
     let currentDetailRoom = 'salon';
 
     function switchMainTab(tab) {
+      const prevTab = activeMainTab;
       activeMainTab = tab;
+      if (prevTab === 'paseo3d' && tab !== 'paseo3d') {
+        exitWalkMode3D();
+      }
+
       document.querySelectorAll('.main-tab-btn').forEach(b => {
         const isActive = b.dataset.mainTab === tab;
         b.className = `main-tab-btn px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition text-center ${
@@ -1517,17 +1666,24 @@
         }`;
       });
 
-      const is3D = tab === 'comparativa3d';
-      document.getElementById('canvas-2d-container').classList.toggle('hidden', is3D);
-      document.getElementById('canvas-3d-container').classList.toggle('hidden', !is3D);
+      const isPlanner3D = tab === 'comparativa3d';
+      const isPaseo3D = tab === 'paseo3d';
+      const isAny3D = isPlanner3D || isPaseo3D;
+
+      document.getElementById('canvas-2d-container').classList.toggle('hidden', isAny3D);
+      document.getElementById('canvas-3d-container').classList.toggle('hidden', !isAny3D);
+      document.getElementById('hud-planner-3d').classList.toggle('hidden', !isPlanner3D);
+      document.getElementById('labels-3d-overlay').classList.toggle('hidden', !isPlanner3D);
+      document.getElementById('hud-paseo3d').classList.toggle('hidden', !isPaseo3D);
 
       document.getElementById('panel-medidas').classList.toggle('hidden', tab !== 'medidas');
       document.getElementById('panel-muebles').classList.toggle('hidden', tab !== 'muebles');
-      document.getElementById('panel-3d').classList.toggle('hidden', !is3D);
+      document.getElementById('panel-3d').classList.toggle('hidden', !isPlanner3D);
+      document.getElementById('panel-paseo3d').classList.toggle('hidden', !isPaseo3D);
 
-      document.getElementById('btn-export-svg').classList.toggle('hidden', is3D);
-      document.getElementById('btn-export-png').classList.toggle('hidden', is3D);
-      document.getElementById('btn-export-3d-png').classList.toggle('hidden', !is3D);
+      document.getElementById('btn-export-svg').classList.toggle('hidden', isAny3D);
+      document.getElementById('btn-export-png').classList.toggle('hidden', isAny3D);
+      document.getElementById('btn-export-3d-png').classList.toggle('hidden', !isAny3D);
 
       if (tab === 'muebles') {
         const showSwings = document.getElementById('toggle-swings-2d').checked;
@@ -1537,18 +1693,24 @@
         updateFurnInspector();
       }
 
-      if (is3D) {
+      if (isPlanner3D) {
         if (!threeInitialized) {
           initThreeViewer();
         } else {
           resizeThreeViewer();
           rebuildAllUserFurniture3D();
-          apply3DScope(scope3D, { animate: false });
+          apply3DScope(scope3D, { animate: false, immediateCam: true });
+          applyCutawayAndVisibility3D(true);
+          updateLighting3D();
         }
         update3DRoomListUI();
         update3DInspectorUI();
         update3DStatusBanner();
         if (scope3D === 'hab1') updateHab1ComparisonMetrics();
+      }
+
+      if (isPaseo3D) {
+        enterWalkMode3D();
       }
     }
 
@@ -2958,7 +3120,9 @@
     document.getElementById('btn-zoom-in').addEventListener('click', () => { zoom = Math.min(3.5, zoom + 0.2); applyTransform2D(); });
     document.getElementById('btn-zoom-out').addEventListener('click', () => { zoom = Math.max(0.5, zoom - 0.2); applyTransform2D(); });
     document.getElementById('btn-reset-view').addEventListener('click', () => {
-      if (activeMainTab === 'comparativa3d') {
+      if (activeMainTab === 'paseo3d') {
+        resetWalkToFrontDoor();
+      } else if (activeMainTab === 'comparativa3d') {
         if (threeInitialized) focusCamera3D('orbit');
       } else {
         zoom = 1; panX = 0; panY = 0; applyTransform2D();
@@ -3124,6 +3288,9 @@
     // =========================================================================
     let scene3D, camera3D, renderer3D, grid3D;
     let apartment3D, furnLayer3D, roomCur3D;
+    let walkEnclosure3D = null;
+    let walkPlayerFillLight3D = null;
+    let hab1Wardrobe3D = null;
     let hemi3D, dir3D;
     let isNight3D = true;
     let cutaway3D = true;
@@ -3138,6 +3305,7 @@
     const floorMeshes3D = [];
     const wallRecords3D = [];
     const openingRecords3D = [];
+    const doorAnimRecords3D = []; // D01..D12 abatibles + W01 balconera corredera
     const fixtureGroups3D = [];
     const tallFixtureRecords3D = [];
     const sweepMeshes3D = [];
@@ -5511,31 +5679,80 @@
         lintel.position.set(mx, win.yMax + 0.25, mz);
         lintel.castShadow = true; upperGroup.add(lintel);
 
-        // Marco y vidrio
+        // Marco y vidrio (W01 balconera corredera animable en Paseo 3D)
         const frameW = win.orient === 'H' ? len : 0.06;
         const frameD = win.orient === 'V' ? len : 0.06;
-        const glassW = win.orient === 'H' ? len - 0.06 : 0.02;
-        const glassD = win.orient === 'V' ? len - 0.06 : 0.02;
-        const glassMesh = new THREE.Mesh(new THREE.BoxGeometry(glassW, winH - 0.06, glassD), sharedMats3D.glass);
-        glassMesh.position.set(mx, cy, mz); upperGroup.add(glassMesh);
+        if (win.id === 'W01') {
+          const halfW = len / 2;
+          // Hoja Este fija (x: mid..win.b, ligeramente al Norte)
+          const eastFixed = new THREE.Group();
+          const eg = new THREE.Mesh(new THREE.BoxGeometry(halfW - 0.04, winH - 0.06, 0.018), sharedMats3D.glass);
+          eg.position.set(mid + halfW / 2, cy, win.pos - 0.015); eastFixed.add(eg);
+          const ePost = new THREE.Mesh(new THREE.BoxGeometry(0.04, winH, 0.04), sharedMats3D.white);
+          ePost.position.set(mid + 0.02, cy, win.pos - 0.015); eastFixed.add(ePost);
+          upperGroup.add(eastFixed);
 
-        // Perfiles superior/inferior del marco
-        [win.yMin + 0.02, win.yMax - 0.02].forEach(fy => {
-          const bar = new THREE.Mesh(new THREE.BoxGeometry(frameW, 0.04, frameD), sharedMats3D.white);
-          bar.position.set(mx, fy, mz); upperGroup.add(bar);
-        });
-        // Montantes laterales (y central en corredera)
-        const posts = win.style === 'sliding' ? [win.a + 0.02, mid, win.b - 0.02] : [win.a + 0.02, win.b - 0.02];
-        posts.forEach(p => {
-          const px = win.orient === 'H' ? p : win.pos;
-          const pz = win.orient === 'V' ? p : win.pos;
-          const post = new THREE.Mesh(new THREE.BoxGeometry(0.04, winH, 0.06), sharedMats3D.white);
-          post.position.set(px, cy, pz); upperGroup.add(post);
-        });
-        if (win.style === 'grilled') {
-          for (let gPos = win.a + 0.14; gPos < win.b - 0.08; gPos += 0.14) {
-            const bar = new THREE.Mesh(new THREE.BoxGeometry(0.015, winH - 0.06, 0.015), sharedMats3D.metal);
-            bar.position.set(gPos, cy, win.pos); upperGroup.add(bar);
+          // Hoja Oeste corredera (x: win.a..mid, desliza +0.90 m hacia Este cuando curOpen = 1)
+          const slideGroup = new THREE.Group();
+          const sg = new THREE.Mesh(new THREE.BoxGeometry(halfW - 0.04, winH - 0.06, 0.018), sharedMats3D.glass);
+          sg.position.set(win.a + halfW / 2, cy, win.pos + 0.015); slideGroup.add(sg);
+          [win.a + 0.02, mid - 0.02].forEach(px => {
+            const p = new THREE.Mesh(new THREE.BoxGeometry(0.04, winH, 0.04), sharedMats3D.white);
+            p.position.set(px, cy, win.pos + 0.015); slideGroup.add(p);
+          });
+          [win.yMin + 0.02, win.yMax - 0.02].forEach(fy => {
+            const b = new THREE.Mesh(new THREE.BoxGeometry(halfW, 0.04, 0.04), sharedMats3D.white);
+            b.position.set(win.a + halfW / 2, fy, win.pos + 0.015); slideGroup.add(b);
+          });
+          const sHandle = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.22, 0.055), sharedMats3D.metal);
+          sHandle.position.set(win.a + 0.07, 1.05, win.pos + 0.015); slideGroup.add(sHandle);
+          upperGroup.add(slideGroup);
+
+          // Marco perimetral exterior
+          [win.yMin + 0.02, win.yMax - 0.02].forEach(fy => {
+            const bar = new THREE.Mesh(new THREE.BoxGeometry(frameW, 0.04, frameD), sharedMats3D.white);
+            bar.position.set(mx, fy, mz); upperGroup.add(bar);
+          });
+          [win.a + 0.02, win.b - 0.02].forEach(px => {
+            const post = new THREE.Mesh(new THREE.BoxGeometry(0.04, winH, 0.06), sharedMats3D.white);
+            post.position.set(px, cy, mz); upperGroup.add(post);
+          });
+
+          doorAnimRecords3D.push({
+            id: 'W01',
+            type: 'sliding',
+            label: 'Balconera Corredera',
+            mx: win.a + 0.45, mz: win.pos,
+            slideGroup,
+            maxSlide: 0.90,
+            curOpen: 0,
+            manualTarget: null,
+            box: { minX: win.a, maxX: mid - 0.03, minZ: win.pos - 0.035, maxZ: win.pos + 0.035 }
+          });
+        } else {
+          const glassW = win.orient === 'H' ? len - 0.06 : 0.02;
+          const glassD = win.orient === 'V' ? len - 0.06 : 0.02;
+          const glassMesh = new THREE.Mesh(new THREE.BoxGeometry(glassW, winH - 0.06, glassD), sharedMats3D.glass);
+          glassMesh.position.set(mx, cy, mz); upperGroup.add(glassMesh);
+
+          // Perfiles superior/inferior del marco
+          [win.yMin + 0.02, win.yMax - 0.02].forEach(fy => {
+            const bar = new THREE.Mesh(new THREE.BoxGeometry(frameW, 0.04, frameD), sharedMats3D.white);
+            bar.position.set(mx, fy, mz); upperGroup.add(bar);
+          });
+          // Montantes laterales (y central en corredera)
+          const posts = win.style === 'sliding' ? [win.a + 0.02, mid, win.b - 0.02] : [win.a + 0.02, win.b - 0.02];
+          posts.forEach(p => {
+            const px = win.orient === 'H' ? p : win.pos;
+            const pz = win.orient === 'V' ? p : win.pos;
+            const post = new THREE.Mesh(new THREE.BoxGeometry(0.04, winH, 0.06), sharedMats3D.white);
+            post.position.set(px, cy, pz); upperGroup.add(post);
+          });
+          if (win.style === 'grilled') {
+            for (let gPos = win.a + 0.14; gPos < win.b - 0.08; gPos += 0.14) {
+              const bar = new THREE.Mesh(new THREE.BoxGeometry(0.015, winH - 0.06, 0.015), sharedMats3D.metal);
+              bar.position.set(gPos, cy, win.pos); upperGroup.add(bar);
+            }
           }
         }
         apartment3D.add(upperGroup);
@@ -5615,6 +5832,22 @@
           handle.position.set(leafW - 0.09, 1.02, 0); pivot.add(handle);
         }
         doorBodyGroup.add(pivot);
+        const prettyLabel = d.label.charAt(0).toUpperCase() + d.label.slice(1);
+        doorAnimRecords3D.push({
+          id: d.id,
+          type: 'hinged',
+          label: prettyLabel,
+          mx, mz,
+          pivot,
+          uxC, uzC, uxO, uzO,
+          staticAngle: openAngle,
+          maxAngle: 85 * Math.PI / 180,
+          curOpen: 0,
+          manualTarget: null,
+          box: orient === 'H'
+            ? { minX: Math.min(d.hx, d.cx), maxX: Math.max(d.hx, d.cx), minZ: d.hy - 0.03, maxZ: d.hy + 0.03 }
+            : { minX: d.hx - 0.03, maxX: d.hx + 0.03, minZ: Math.min(d.hy, d.cy), maxZ: Math.max(d.hy, d.cy) }
+        });
         apartment3D.add(doorBodyGroup);
 
         openingRecords3D.push({
@@ -5962,7 +6195,8 @@
       addFixtureGroup(['hab1'], [], g => {
         const w1 = new THREE.Mesh(new THREE.BoxGeometry(0.56, 2.22, 0.90), cabMat);
         w1.position.set(3.35, 1.11, 11.59); w1.castShadow = true; g.add(w1);
-        tallFixtureRecords3D.push({ mesh: w1, fullH: 2.22, fullY: 1.11, mode: 'scale', room: 'hab1', wallNormal: [1, 0] });
+        hab1Wardrobe3D = w1;
+        tallFixtureRecords3D.push({ mesh: w1, fullH: 2.22, fullY: 1.11, mode: 'scale', room: 'hab1', wallNormal: [1, 0], hideInWalkMode: true });
 
         // Decoración acogedora Hab. 1 — ADRIA (llumetes càlides, estantería libros y planta colgante bajo techo 2.25 m)
         const adriaDecor3D = new THREE.Group();
@@ -6484,6 +6718,9 @@
       // Cuadros 1,25 × 1,55 m (exclusivos para Habitación 1 y su comparativa)
       rebuildArtworks3D();
 
+      // Envolvente de techos reales (2,25 m / 2,75 m), rellano de entrada y plafones para Pestaña 4 (Paseo 3D)
+      buildWalkEnclosure3D();
+
       // =======================================================================
       // D) ETIQUETAS 3D PROYECTADAS
       // =======================================================================
@@ -6517,6 +6754,7 @@
       // E) INTERACCIÓN SIMS-STYLE CON POINTER EVENTS (DRAG MUEBLE SIN PELEAR CON ÓRBITA)
       // =======================================================================
       setup3DPointerInteraction(canvas);
+      setupWalkControls3D(canvas);
 
       const ro = new ResizeObserver(() => resizeThreeViewer());
       ro.observe(container);
@@ -6524,7 +6762,9 @@
       rebuildAllUserFurniture3D();
       updateLighting3D();
       applyFloorMode3D();
-      apply3DScope(scope3D, { animate: false, immediateCam: true });
+      if (activeMainTab === 'comparativa3d') {
+        apply3DScope(scope3D, { animate: false, immediateCam: true });
+      }
       animate3D();
     }
 
@@ -6662,6 +6902,7 @@
     }
 
     function isItemVisibleInCurrentScope(item) {
+      if (activeMainTab === 'paseo3d') return true;
       if (scope3D === 'all') return true;
       if (scope3D === 'hab1' && hab1CompMode === 'current') return false;
       if (item.id === selectedFurnId && active3DDragId === item.id) return true;
@@ -6678,7 +6919,7 @@
       entry.root.rotation.y = -THREE.MathUtils.degToRad(item.rot || 0);
       entry.root.updateMatrixWorld(true);
 
-      if (!vis) {
+      if (!vis || activeMainTab === 'paseo3d') {
         entry.selRing.visible = false;
         entry.selBox.visible = false;
         entry.colPlane.visible = false;
@@ -6707,6 +6948,7 @@
     // Aislamiento de estancias, Cutaway inteligente y Comparativa SOLO Hab. 1
     // -------------------------------------------------------------------------
     function isArchVisibleForScope(rooms, contextFor, onlyAll = false) {
+      if (activeMainTab === 'paseo3d') return true;
       if (scope3D === 'all') return true;
       if (onlyAll) return false;
       if (scope3D === 'hab1' && hab1CompMode === 'current') return false;
@@ -6719,11 +6961,20 @@
     function applyCutawayAndVisibility3D(force = true) {
       if (!threeInitialized) return;
 
-      const camKey = `${scope3D}|${hab1CompMode}|${cutaway3D}|${sweeps3DVisible}|${fixtures3DVisible}|${Math.round(orbit.theta * 30)}|${Math.round(orbit.phi * 30)}`;
+      const isWalk = (activeMainTab === 'paseo3d');
+      const effScope = isWalk ? 'all' : scope3D;
+      const effCutaway = isWalk ? false : cutaway3D;
+      const effSweeps = isWalk ? false : sweeps3DVisible;
+      const effFixtures = isWalk ? true : fixtures3DVisible;
+
+      const camKey = `${activeMainTab}|${effScope}|${hab1CompMode}|${effCutaway}|${effSweeps}|${effFixtures}|${Math.round(orbit.theta * 30)}|${Math.round(orbit.phi * 30)}`;
       if (!force && camKey === lastCutawayKey) return;
       lastCutawayKey = camKey;
 
-      const showCurrentRoom = (scope3D === 'hab1') && (hab1CompMode === 'dual' || hab1CompMode === 'current');
+      if (walkEnclosure3D) walkEnclosure3D.visible = isWalk;
+      if (grid3D) grid3D.visible = !isWalk;
+
+      const showCurrentRoom = !isWalk && (effScope === 'hab1') && (hab1CompMode === 'dual' || hab1CompMode === 'current');
       roomCur3D.visible = showCurrentRoom;
 
       // Suelos
@@ -6733,22 +6984,22 @@
 
       // Mobiliario fijo y sanitarios
       fixtureGroups3D.forEach(fg => {
-        fg.visible = fixtures3DVisible && isArchVisibleForScope(fg.userData.rooms, fg.userData.contextFor, false);
+        fg.visible = effFixtures && isArchVisibleForScope(fg.userData.rooms, fg.userData.contextFor, false);
       });
 
       // Barridos de puerta en 3D
       sweepMeshes3D.forEach(sm => {
         if (sm.userData.isRoomCurSweep) {
-          sm.visible = sweeps3DVisible && showCurrentRoom;
+          sm.visible = effSweeps && showCurrentRoom;
         } else {
-          sm.visible = sweeps3DVisible && isArchVisibleForScope(sm.userData.rooms, sm.userData.contextFor, false);
+          sm.visible = effSweeps && isArchVisibleForScope(sm.userData.rooms, sm.userData.contextFor, false);
         }
       });
 
       // Vector cámara -> centro de estancia (para cutaway dinámico en vista individual)
       let rcx = 3.47, rcz = 7.10, vnx = 0, vnz = 1;
-      if (scope3D !== 'all' && ROOMS[scope3D]) {
-        const r = ROOMS[scope3D];
+      if (effScope !== 'all' && ROOMS[effScope]) {
+        const r = ROOMS[effScope];
         rcx = r.x + r.w / 2;
         rcz = r.y + r.h / 2;
         const vx = camera3D.position.x - rcx;
@@ -6759,8 +7010,8 @@
       }
 
       function computeWallCut(mx, mz, orient, forceNormal) {
-        if (!cutaway3D) return false;
-        if (scope3D === 'all') return true;
+        if (!effCutaway) return false;
+        if (effScope === 'all') return true;
         let nx = 0, nz = 0;
         if (forceNormal) { nx = forceNormal[0]; nz = forceNormal[1]; }
         else if (orient === 'H') { nz = mz >= rcz ? 1 : -1; }
@@ -6774,13 +7025,13 @@
         const interiorHeights = (rooms || [])
           .map(rk => ROOMS[rk] ? ROOMS[rk].wallH : 0)
           .filter(h => h >= 2.0);
-        if (scope3D !== 'all' && ROOMS[scope3D] && ROOMS[scope3D].wallH >= 2.0) {
-          return ROOMS[scope3D].wallH;
+        if (effScope !== 'all' && ROOMS[effScope] && ROOMS[effScope].wallH >= 2.0) {
+          return ROOMS[effScope].wallH;
         }
         return interiorHeights.length > 0 ? Math.max(...interiorHeights) : 2.55;
       }
 
-      const hab1SouthWallCut = cutaway3D && scope3D === 'hab1' && vnz > 0.18;
+      const hab1SouthWallCut = effCutaway && effScope === 'hab1' && vnz > 0.18;
 
       // Muros del piso (altura real 2.25 m o 2.75 m por estancia)
       wallRecords3D.forEach(rec => {
@@ -6790,10 +7041,10 @@
         if (rec.isCustomGroup) return; // barandilla balcón siempre a su altura
 
         const targetH = getArchHeightForScope(rec.rooms, rec.isParapet, rec.parapetH);
-        if (!cutaway3D) {
+        if (!effCutaway) {
           rec.mesh.scale.y = targetH;
           rec.mesh.position.y = targetH / 2;
-        } else if (scope3D === 'all') {
+        } else if (effScope === 'all') {
           const ch = Math.min(targetH, 0.65);
           rec.mesh.scale.y = ch;
           rec.mesh.position.y = ch / 2;
@@ -6815,13 +7066,17 @@
       // Mobiliario fijo alto (armarios empotrados, bajantes, mampara, caldera/tendedero):
       // recortar limpiamente en Mapa Completo cutaway y despejar bajante/armarios en primer plano
       tallFixtureRecords3D.forEach(rec => {
+        if (rec.hideInWalkMode && isWalk) {
+          rec.mesh.visible = false;
+          return;
+        }
         if (rec.mode === 'hide-all-cutaway') {
-          rec.mesh.visible = !(cutaway3D && scope3D === 'all');
+          rec.mesh.visible = !(effCutaway && effScope === 'all');
           return;
         }
         if (rec.mode === 'hide-on-wall-cut') {
-          const cutAll = cutaway3D && scope3D === 'all';
-          const cutWall = cutaway3D && scope3D === rec.room && rec.wallNormal && (rec.wallNormal[0] * vnx + rec.wallNormal[1] * vnz) > 0.18;
+          const cutAll = effCutaway && effScope === 'all';
+          const cutWall = effCutaway && effScope === rec.room && rec.wallNormal && (rec.wallNormal[0] * vnx + rec.wallNormal[1] * vnz) > 0.18;
           rec.mesh.visible = !(cutAll || cutWall);
           return;
         }
@@ -6830,13 +7085,13 @@
           return;
         }
         rec.mesh.visible = true;
-        if (cutaway3D && scope3D === 'all') {
+        if (effCutaway && effScope === 'all') {
           const baseY = rec.baseY || 0;
           const targetH = Math.max(0.10, 0.65 - baseY);
           const ch = Math.min(rec.fullH, targetH);
           rec.mesh.scale.y = ch / rec.fullH;
           rec.mesh.position.y = baseY + ch / 2;
-        } else if (cutaway3D && scope3D === rec.room && rec.wallNormal && (rec.wallNormal[0] * vnx + rec.wallNormal[1] * vnz) > 0.18) {
+        } else if (effCutaway && effScope === rec.room && rec.wallNormal && (rec.wallNormal[0] * vnx + rec.wallNormal[1] * vnz) > 0.18) {
           const baseY = rec.baseY || 0;
           const ch = Math.min(rec.fullH, 0.28);
           rec.mesh.scale.y = ch / rec.fullH;
@@ -6869,7 +7124,7 @@
           rec.upperGroup.visible = true;
           if (rec.doorBodyGroup) { rec.doorBodyGroup.visible = true; rec.doorBodyGroup.scale.y = 1; }
         } else {
-          const cutH = scope3D === 'all' ? 0.65 : 0.28;
+          const cutH = effScope === 'all' ? 0.65 : 0.28;
           if (rec.sillMesh) {
             const ch = Math.min(rec.sillH, cutH);
             rec.sillMesh.scale.y = ch / rec.sillH;
@@ -6877,7 +7132,7 @@
           }
           rec.upperGroup.visible = false;
           if (rec.doorBodyGroup) {
-            if (scope3D === 'all') {
+            if (effScope === 'all') {
               rec.doorBodyGroup.visible = true;
               rec.doorBodyGroup.scale.y = 0.65 / 2.05;
             } else {
@@ -6895,7 +7150,7 @@
         const clen = Math.hypot(cvx, cvz) || 1;
         const cvnx = cvx / clen, cvnz = cvz / clen;
         curWallRecords3D.forEach(rec => {
-          const isCut = cutaway3D && (rec.nx * cvnx + rec.nz * cvnz) > 0.18;
+          const isCut = effCutaway && (rec.nx * cvnx + rec.nz * cvnz) > 0.18;
           if (rec.nx === 1 && rec.nz === 0) curEastWallCut = isCut;
           if (isCut) {
             const ch = 0.28;
@@ -6909,12 +7164,12 @@
         });
       }
 
-      // Cuadros 1,25 × 1,55 m: ESTRICTAMENTE solo en scope3D === 'hab1'
+      // Cuadros 1,25 × 1,55 m: ESTRICTAMENTE solo en Tab 3 cuando scope3D === 'hab1'
       if (frame3DState.meshHab1) {
-        const hab1WallCut = cutaway3D && scope3D === 'hab1' && (
+        const hab1WallCut = effCutaway && effScope === 'hab1' && (
           frame3DState.wallHab1 === 'north' ? (-vnz > 0.18) : (-vnx > 0.18)
         );
-        frame3DState.meshHab1.visible = (scope3D === 'hab1') && (hab1CompMode !== 'current') && frame3DState.visible && !hab1WallCut;
+        frame3DState.meshHab1.visible = !isWalk && (scope3D === 'hab1') && (hab1CompMode !== 'current') && frame3DState.visible && !hab1WallCut;
       }
       if (frame3DState.meshCur) {
         frame3DState.meshCur.visible = showCurrentRoom && frame3DState.visible && !curEastWallCut;
@@ -7131,6 +7386,7 @@
       canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
       canvas.addEventListener('pointerdown', (e) => {
+        if (activeMainTab !== 'comparativa3d') return;
         activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         orbit.goal = null;
 
@@ -7247,6 +7503,7 @@
       });
 
       function endPointer(e) {
+        if (activeMainTab !== 'comparativa3d') { activePointers.clear(); mode = 'idle'; return; }
         if (!activePointers.has(e.pointerId) && mode === 'idle') return;
         activePointers.delete(e.pointerId);
         if (mode === 'drag-furn') {
@@ -7267,6 +7524,7 @@
       window.addEventListener('pointercancel', endPointer);
 
       canvas.addEventListener('wheel', (e) => {
+        if (activeMainTab !== 'comparativa3d') return;
         e.preventDefault();
         orbit.goal = null;
         const step = Math.max(0.35, orbit.radius * 0.08);
@@ -7275,6 +7533,7 @@
 
       // Doble clic en una estancia desde el Mapa Completo para entrar en ella
       canvas.addEventListener('dblclick', (e) => {
+        if (activeMainTab !== 'comparativa3d') return;
         if (scope3D !== 'all') return;
         if (raycastFurnId(e.clientX, e.clientY) != null) return;
         setNDC(e.clientX, e.clientY);
@@ -7582,6 +7841,8 @@
 
     function updateLighting3D() {
       const btn = document.getElementById('btn-3d-lighting');
+      const btnPaseo = document.getElementById('btn-paseo-lighting');
+      const isWalk = (activeMainTab === 'paseo3d');
       const applyEmissives = (group) => {
         if (!group) return;
         group.traverse(obj => {
@@ -7595,38 +7856,62 @@
       };
       if (isNight3D) {
         if (threeInitialized) {
-          scene3D.background.setHex(0x0f0c0a);
-          hemi3D.color.setHex(0xffd29d);
-          hemi3D.groundColor.setHex(0x3b2214);
-          hemi3D.intensity = 0.56;
-          dir3D.color.setHex(0xffbe6b);
-          dir3D.intensity = 0.62;
-          renderer3D.toneMappingExposure = 1.02;
+          if (isWalk) {
+            scene3D.background.setHex(0x111827);
+            hemi3D.color.setHex(0xffe1ba);
+            hemi3D.groundColor.setHex(0x523928);
+            hemi3D.intensity = 0.68;
+            dir3D.color.setHex(0x93c5fd);
+            dir3D.intensity = 0.35;
+            renderer3D.toneMappingExposure = 1.08;
+          } else {
+            scene3D.background.setHex(0x0f0c0a);
+            hemi3D.color.setHex(0xffd29d);
+            hemi3D.groundColor.setHex(0x3b2214);
+            hemi3D.intensity = 0.56;
+            dir3D.color.setHex(0xffbe6b);
+            dir3D.intensity = 0.62;
+            renderer3D.toneMappingExposure = 1.02;
+          }
           rgbLights3D.forEach(l => { l.intensity = 1.45; });
           warmLights3D.forEach(l => { l.intensity = 1.45; });
           applyEmissives(apartment3D);
           applyEmissives(furnLayer3D);
           applyEmissives(roomCur3D);
+          applyEmissives(walkEnclosure3D);
         }
-        btn.textContent = 'Modo Cálido (Noche)';
-        btn.className = 'w-full py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold transition shadow-sm';
+        const nightCls = 'w-full py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold transition shadow-sm';
+        if (btn) { btn.textContent = 'Modo Cálido (Noche)'; btn.className = nightCls; }
+        if (btnPaseo) { btnPaseo.textContent = 'Modo Cálido (Noche)'; btnPaseo.className = nightCls; }
       } else {
         if (threeInitialized) {
-          scene3D.background.setHex(0x231d19);
-          hemi3D.color.setHex(0xfff0d4);
-          hemi3D.groundColor.setHex(0x6b5240);
-          hemi3D.intensity = 0.66;
-          dir3D.color.setHex(0xffdfa8);
-          dir3D.intensity = 0.78;
-          renderer3D.toneMappingExposure = 0.94;
+          if (isWalk) {
+            scene3D.background.setHex(0x93c5fd);
+            hemi3D.color.setHex(0xfff7ea);
+            hemi3D.groundColor.setHex(0x8c7763);
+            hemi3D.intensity = 0.92;
+            dir3D.color.setHex(0xfff1d0);
+            dir3D.intensity = 0.95;
+            renderer3D.toneMappingExposure = 1.00;
+          } else {
+            scene3D.background.setHex(0x231d19);
+            hemi3D.color.setHex(0xfff0d4);
+            hemi3D.groundColor.setHex(0x6b5240);
+            hemi3D.intensity = 0.66;
+            dir3D.color.setHex(0xffdfa8);
+            dir3D.intensity = 0.78;
+            renderer3D.toneMappingExposure = 0.94;
+          }
           rgbLights3D.forEach(l => { l.intensity = 0.35; });
           warmLights3D.forEach(l => { l.intensity = 0.55; });
           applyEmissives(apartment3D);
           applyEmissives(furnLayer3D);
           applyEmissives(roomCur3D);
+          applyEmissives(walkEnclosure3D);
         }
-        btn.textContent = 'Luz Día Cálida';
-        btn.className = 'w-full py-2 px-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold transition shadow-sm';
+        const dayCls = 'w-full py-2 px-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold transition shadow-sm';
+        if (btn) { btn.textContent = 'Luz Día Cálida'; btn.className = dayCls; }
+        if (btnPaseo) { btnPaseo.textContent = 'Luz Día Cálida'; btnPaseo.className = dayCls; }
       }
     }
 
@@ -7791,14 +8076,864 @@
       const url = renderer3D.domElement.toDataURL('image/png');
       const a = document.createElement('a');
       a.href = url;
-      a.download = `plano_3d_${scope3D}.png`;
+      a.download = activeMainTab === 'paseo3d' ? `paseo_3d_${walkState.roomKey || 'piso'}.png` : `plano_3d_${scope3D}.png`;
       a.click();
     });
 
-    // Bucle de animación 3D
+    // =========================================================================
+    // SECCIÓN 6: PESTAÑA 4 (4. PASEO 3D) — TECHOS REALES, RELLANO Y MOTOR FPS
+    // =========================================================================
+    function buildWalkEnclosure3D() {
+      walkEnclosure3D = new THREE.Group();
+      walkEnclosure3D.visible = (activeMainTab === 'paseo3d');
+      scene3D.add(walkEnclosure3D);
+
+      const ceilPlasterMat = new THREE.MeshStandardMaterial({
+        color: 0xedeae4, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide
+      });
+      const ceilRoofEdgeMat = new THREE.MeshStandardMaterial({
+        color: 0xd6d3cd, roughness: 0.94, metalness: 0.0
+      });
+      const soffitSealMat = new THREE.MeshStandardMaterial({
+        color: 0xe6ecf3, roughness: 0.90, metalness: 0.0
+      });
+
+      // Losa de techo extruida: cara inferior EXACTA en y = ceilY (-Y), superior en ceilY + slabThick
+      function addCeilingSlab(polyPts, ceilY, slabThick = 0.08) {
+        let pts = polyPts.map(([x, z]) => [x, -z]);
+        let area2 = 0;
+        for (let i = 0; i < pts.length; i++) {
+          const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length];
+          area2 += (x1 * y2 - x2 * y1);
+        }
+        if (area2 < 0) pts.reverse();
+        const shape = new THREE.Shape();
+        shape.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) shape.lineTo(pts[i][0], pts[i][1]);
+        shape.closePath();
+        const geom = new THREE.ExtrudeGeometry(shape, { depth: slabThick, bevelEnabled: false });
+        const mesh = new THREE.Mesh(geom, [ceilPlasterMat, ceilRoofEdgeMat]);
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.position.y = ceilY;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        walkEnclosure3D.add(mesh);
+      }
+
+      // --- A) TECHOS EXACTOS POR ESTANCIA (SIN techo sobre balcón, patio trasero ni patio de luces) ---
+      // Techo bajo (y = 2.25 m):
+      addCeilingSlab([[-0.06, 6.15], [0.95, 6.15], [0.95, 11.09], [-0.06, 11.09]], 2.25); // pasillo
+      addCeilingSlab([[0.95, 6.15], [4.45, 6.15], [4.45, 8.15], [0.95, 8.15]], 2.25);      // cocina
+      addCeilingSlab([[0.95, 8.15], [4.55, 8.15], [4.55, 10.09], [0.95, 10.09]], 2.25);    // hab2
+      addCeilingSlab([[0.95, 10.09], [3.55, 10.09], [3.55, 11.09], [0.95, 11.09]], 2.25);  // recibidor
+      addCeilingSlab([[-0.06, 11.09], [0.95, 11.09], [0.95, 13.57], [-0.06, 13.57]], 2.25);// aseo
+      addCeilingSlab([[0.95, 11.09], [3.71, 11.09], [3.71, 12.12], [3.11, 12.12], [3.11, 13.57], [0.95, 13.57]], 2.25); // hab1 (L)
+      addCeilingSlab([[2.93, 3.45], [5.15, 3.45], [5.15, 4.30], [2.93, 4.30]], 2.25);      // distribuidor
+      addCeilingSlab([[3.55, 10.09], [5.14, 10.09], [5.14, 11.29], [3.65, 11.29], [3.65, 11.09], [3.55, 11.09]], 2.25); // rellano
+
+      // Techo alto (y = 2.75 m):
+      addCeilingSlab([[-0.06, 0.94], [2.93, 0.94], [2.93, 6.17], [-0.06, 6.17]], 2.75);    // salon
+      addCeilingSlab([[2.87, 0.74], [6.99, 0.74], [6.99, 3.47], [2.93, 3.47], [2.93, 1.00], [2.87, 1.00]], 2.75); // hab3
+      addCeilingSlab([[5.13, 3.45], [6.99, 3.45], [6.99, 6.15], [5.15, 6.15]], 2.75);      // hab4
+      addCeilingSlab([[2.93, 4.28], [5.15, 4.28], [5.15, 6.17], [2.93, 6.17]], 2.75);      // bano
+      addCeilingSlab([[4.43, 6.15], [6.99, 6.15], [6.99, 10.15], [4.53, 10.15], [4.53, 8.17], [4.43, 8.17]], 2.75); // galeria (L)
+
+      // --- B) SELLADO DE SALTOS DE TECHO 50 CM (y = 2.24..2.77 m, t = 0.060 m dentro de tabiques de 0.08 m -> 0 grietas) ---
+      [
+        [-0.02, 6.15, 4.47, 6.15], // salon/bano <-> pasillo/cocina (incl. D01)
+        [2.93,  3.43, 2.93, 4.32], // salon <-> distribuidor (D02)
+        [2.91,  3.45, 5.17, 3.45], // hab3 <-> distribuidor (D03)
+        [2.91,  4.30, 5.17, 4.30], // bano <-> distribuidor (D04)
+        [5.15,  3.43, 5.15, 4.32], // hab4 <-> distribuidor (D05)
+        [4.45,  6.13, 4.45, 8.17], // cocina <-> galeria (D07 + W05)
+        [4.43,  8.15, 4.57, 8.15], // hab2 <-> galeria escalón 10 cm
+        [4.55,  8.13, 4.55, 10.11] // hab2 <-> galeria (W07)
+      ].forEach(([x1, z1, x2, z2]) => {
+        const isH = Math.abs(z2 - z1) < 0.005;
+        const len = Math.hypot(x2 - x1, z2 - z1);
+        const m = new THREE.Mesh(
+          new THREE.BoxGeometry(isH ? len : 0.060, 0.53, isH ? 0.060 : len),
+          soffitSealMat
+        );
+        m.position.set((x1 + x2) / 2, 2.505, (z1 + z2) / 2);
+        walkEnclosure3D.add(m);
+      });
+
+      // --- C) RELLANO DE ENTRADA / ESCALERA FUERA DE LA PUERTA PRINCIPAL D09 ---
+      const texRellanoFloor = mkTex((ctx, S) => {
+        ctx.fillStyle = '#d8d0c3'; ctx.fillRect(0, 0, S, S);
+        ctx.strokeStyle = '#b9afa0'; ctx.lineWidth = 3;
+        ctx.strokeRect(1.5, 1.5, S - 3, S - 3);
+        ctx.beginPath(); ctx.moveTo(S / 2, 0); ctx.lineTo(S / 2, S); ctx.moveTo(0, S / 2); ctx.lineTo(S, S / 2); ctx.stroke();
+        const cols = ['#ece6db', '#a89f91', '#8c8376', '#f4efe6', '#6b6358'];
+        for (let i = 0; i < 320; i++) {
+          ctx.fillStyle = cols[i % cols.length];
+          const rx = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
+          const ry = Math.abs(Math.sin(i * 78.233) * 43758.5453) % 1;
+          ctx.beginPath(); ctx.arc(rx * S, ry * S, 1.2 + (i % 3), 0, Math.PI * 2); ctx.fill();
+        }
+      }, 1, 1, 256);
+      const rellanoFloorMat = new THREE.MeshStandardMaterial({ map: texRellanoFloor, roughness: 0.62, side: THREE.DoubleSide });
+      const rellanoFloor = createWorldFloorMesh(
+        [[3.55, 10.09], [5.12, 10.09], [5.12, 11.27], [3.65, 11.27], [3.65, 11.09], [3.55, 11.09]],
+        rellanoFloorMat, 0.60, -0.001
+      );
+      walkEnclosure3D.add(rellanoFloor);
+
+      const rellanoWallMat = new THREE.MeshStandardMaterial({ color: 0xe3ddd3, roughness: 0.88 });
+      const rellanoWainMat = new THREE.MeshStandardMaterial({ color: 0xd0c8bc, roughness: 0.84 });
+      const skirtMat = new THREE.MeshStandardMaterial({ color: 0x574c41, roughness: 0.68 });
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4a359, metalness: 0.80, roughness: 0.25 });
+      const ironMat = new THREE.MeshStandardMaterial({ color: 0x27272a, metalness: 0.65, roughness: 0.38 });
+
+      const addRellanoBox = (w, h, d, x, y, z, mat) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+        walkEnclosure3D.add(m);
+        return m;
+      };
+      addRellanoBox(0.08, 2.25, 1.24, 5.10, 1.125, 10.67, rellanoWallMat); // Este (x=5.10, libre de W06)
+      addRellanoBox(1.50, 2.25, 0.08, 4.39, 1.125, 11.25, rellanoWallMat); // Sur (z=11.25 desde x=3.65)
+      addRellanoBox(1.48, 2.25, 0.014, 4.32, 1.125, 10.158, rellanoWallMat); // Revestimiento Norte
+      addRellanoBox(0.114, 2.25, 0.285, 3.669, 1.125, 11.1475, rellanoWallMat); // Pilastra esquina SO (envuelve jamba Este D11 sin tocar D09 ni paso D11)
+      addRellanoBox(1.44, 0.92, 0.010, 4.34, 0.46, 10.168, rellanoWainMat);
+      addRellanoBox(0.010, 0.92, 1.04, 5.055, 0.46, 10.69, rellanoWainMat);
+      addRellanoBox(1.34, 0.92, 0.010, 4.39, 0.46, 11.205, rellanoWainMat);
+      addRellanoBox(1.44, 0.09, 0.016, 4.34, 0.045, 10.172, skirtMat);
+      addRellanoBox(1.34, 0.09, 0.016, 4.39, 0.045, 11.202, skirtMat);
+
+      // Felpudo de bienvenida frente a D09
+      const texMat = mkTex((ctx, S) => {
+        ctx.fillStyle = '#9c7144'; ctx.fillRect(0, 0, S, S);
+        for (let i = 0; i < 600; i++) {
+          ctx.fillStyle = i % 2 ? 'rgba(65,40,18,0.22)' : 'rgba(220,185,135,0.18)';
+          ctx.fillRect((i * 37) % S, (i * 53) % S, 4, 2);
+        }
+        ctx.strokeStyle = '#3b2412'; ctx.lineWidth = 10; ctx.strokeRect(14, 14, S - 28, S - 28);
+        ctx.fillStyle = '#2d1a0b'; ctx.font = 'bold 34px sans-serif'; ctx.textAlign = 'center';
+        ctx.save(); ctx.translate(S / 2, S / 2); ctx.rotate(Math.PI / 2);
+        ctx.fillText('HOME', 0, 12); ctx.restore();
+      }, 1, 1, 256);
+      const doormat = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, 0.014, 0.72),
+        new THREE.MeshStandardMaterial({ map: texMat, roughness: 0.96 })
+      );
+      doormat.position.set(3.86, 0.007, 10.58);
+      doormat.receiveShadow = true;
+      walkEnclosure3D.add(doormat);
+
+      // Placa dorada "3º 2ª" sobre D09 + timbre
+      const texPlaque = mkTex((ctx, S) => {
+        ctx.fillStyle = '#d4a359'; ctx.fillRect(0, 0, S, S);
+        ctx.strokeStyle = '#78511a'; ctx.lineWidth = 10; ctx.strokeRect(10, 10, S - 20, S - 20);
+        ctx.fillStyle = '#1c1917'; ctx.font = 'bold 92px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('3º 2ª', S / 2, S / 2 + 4);
+      }, 1, 1, 256);
+      const plaque = new THREE.Mesh(
+        new THREE.BoxGeometry(0.010, 0.085, 0.17),
+        new THREE.MeshStandardMaterial({ map: texPlaque, metalness: 0.55, roughness: 0.32 })
+      );
+      plaque.position.set(3.616, 2.13, 10.58);
+      walkEnclosure3D.add(plaque);
+      addRellanoBox(0.014, 0.075, 0.042, 3.728, 1.30, 11.06, brassMat); // Timbre sobre pilastra SO
+      addRellanoBox(0.008, 0.016, 0.016, 3.736, 1.30, 11.06, ironMat);
+
+      // Peldaños de escalera + barandilla de hierro en esquina SE del rellano
+      const stepMat = new THREE.MeshStandardMaterial({ color: 0xc8bfb1, roughness: 0.55 });
+      for (let s = 0; s < 3; s++) {
+        const sh = 0.16 * (s + 1);
+        addRellanoBox(0.32, sh, 0.24, 4.90, sh / 2, 10.52 + s * 0.24, stepMat);
+      }
+      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.88, 8), ironMat);
+      rail.rotation.x = Math.PI / 2 - 0.54;
+      rail.position.set(4.74, 1.06, 10.78);
+      walkEnclosure3D.add(rail);
+      [[4.74, 0.45, 10.44], [4.74, 0.62, 11.10]].forEach(([px, py, pz]) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, py * 2, 8), ironMat);
+        post.position.set(px, py, pz); walkEnclosure3D.add(post);
+      });
+
+      // Aplique cálido pared Norte del rellano + plafones LED cálidos en todos los techos
+      const plafonRimMat = new THREE.MeshStandardMaterial({ color: 0xd6b57e, metalness: 0.72, roughness: 0.30 });
+      const plafonDiffMat = trackEmissive(new THREE.MeshStandardMaterial({
+        color: 0xfff3de, emissive: 0xffb347, roughness: 0.35
+      }), 1.95, 0.75);
+      const sconceBack = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.02, 16), brassMat);
+      sconceBack.rotation.x = Math.PI / 2; sconceBack.position.set(4.36, 1.88, 10.175); walkEnclosure3D.add(sconceBack);
+      const sconceGlobe = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 10), plafonDiffMat);
+      sconceGlobe.position.set(4.36, 1.88, 10.22); walkEnclosure3D.add(sconceGlobe);
+
+      function addCeilingPlafon(x, ceilY, z, r = 0.17) {
+        const g = new THREE.Group();
+        g.position.set(x, ceilY - 0.014, z);
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.012, r + 0.016, 0.026, 24), plafonRimMat);
+        g.add(rim);
+        const diff = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.028, 24), plafonDiffMat);
+        diff.position.y = -0.003;
+        g.add(diff);
+        walkEnclosure3D.add(g);
+      }
+      [
+        [1.46, 2.75, 2.35, 0.21], [1.46, 2.75, 4.75, 0.21], // salon (x2)
+        [5.18, 2.75, 2.12, 0.19],                           // hab3
+        [6.04, 2.75, 4.80, 0.17],                           // hab4
+        [4.04, 2.75, 5.22, 0.16],                           // bano
+        [5.72, 2.75, 8.10, 0.18],                           // galeria
+        [2.70, 2.25, 7.15, 0.18],                           // cocina
+        [3.05, 2.25, 9.12, 0.18],                           // hab2
+        [2.00, 2.25, 12.30, 0.17],                          // hab1
+        [0.475, 2.25, 7.40, 0.13], [0.475, 2.25, 9.90, 0.13], // pasillo (x2)
+        [2.25, 2.25, 10.59, 0.15],                          // recibidor
+        [4.04, 2.25, 3.88, 0.14],                           // distribuidor
+        [0.475, 2.25, 12.30, 0.13],                         // aseo
+        [4.35, 2.25, 10.62, 0.16]                           // rellano
+      ].forEach(([x, y, z, r]) => addCeilingPlafon(x, y, z, r));
+
+      // --- E) LUCES CÁLIDAS ESTRATÉGICAS DE PASEO (5 totales -> presupuesto WebGL seguro) ---
+      [
+        { pos: [1.46, 2.52, 3.45], col: 0xffcfa0, dist: 7.5, decay: 1.4, night: 1.05, day: 0.72 }, // Salón
+        { pos: [4.25, 2.12, 3.95], col: 0xffd9ad, dist: 6.8, decay: 1.4, night: 0.95, day: 0.70 }, // Distrib + Baño + Hab3
+        { pos: [2.10, 2.08, 7.25], col: 0xffd9ad, dist: 6.8, decay: 1.4, night: 0.95, day: 0.72 }, // Cocina + Pasillo N
+        { pos: [3.50, 2.08, 10.60], col: 0xffcc8f, dist: 6.2, decay: 1.4, night: 1.05, day: 0.72 } // Rellano + Recibidor + Pasillo S
+      ].forEach(cfg => {
+        const l = new THREE.PointLight(cfg.col, isNight3D ? cfg.night : cfg.day, cfg.dist, cfg.decay);
+        l.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
+        l.userData = { nightIntensity: cfg.night, dayIntensity: cfg.day };
+        walkEnclosure3D.add(l);
+      });
+
+      // Luz de relleno cálida suave acompañando al jugador (ilumina rincones cerrados como aseo/baño)
+      walkPlayerFillLight3D = new THREE.PointLight(0xffe4be, isNight3D ? 0.45 : 0.34, 4.2, 1.6);
+      walkPlayerFillLight3D.position.set(4.46, 1.78, 10.58);
+      walkPlayerFillLight3D.userData = { nightIntensity: 0.45, dayIntensity: 0.34 };
+      walkEnclosure3D.add(walkPlayerFillLight3D);
+    }
+
+    const WALK_PLAYER_RADIUS = 0.20;
+    const WALK_SPAWN = { x: 4.46, z: 10.58, yaw: Math.PI / 2, pitch: -0.04 };
+
+    const WALK_TELEPORTS = {
+      entrada: { x: 4.46, z: 10.58, yaw: Math.PI / 2,       pitch: -0.04 },
+      salon:   { x: 1.46, z: 4.65,  yaw: 0.0,               pitch: -0.03 },
+      cocina:  { x: 2.35, z: 7.05,  yaw: -Math.PI / 2,      pitch: -0.04 },
+      hab1:    { x: 2.15, z: 12.35, yaw: 0.55,              pitch: -0.04 },
+      hab2:    { x: 2.75, z: 9.15,  yaw: -0.95,             pitch: -0.04 },
+      hab3:    { x: 4.95, z: 2.25,  yaw: -0.45,             pitch: -0.03 },
+      hab4:    { x: 6.05, z: 4.65,  yaw: Math.PI,           pitch: -0.04 },
+      bano:    { x: 4.05, z: 5.05,  yaw: Math.PI,           pitch: -0.04 },
+      aseo:    { x: 0.48, z: 12.05, yaw: Math.PI,           pitch: -0.05 },
+      galeria: { x: 5.65, z: 7.55,  yaw: Math.PI,           pitch: -0.04 },
+      balcon:  { x: 0.95, z: 0.52,  yaw: -Math.PI / 2 + 0.2, pitch: -0.02 },
+      patio:   { x: 1.32, z: 13.86, yaw: Math.PI / 2,       pitch: -0.02 }
+    };
+
+    const walkState = {
+      x: WALK_SPAWN.x,
+      z: WALK_SPAWN.z,
+      vx: 0,
+      vz: 0,
+      yaw: WALK_SPAWN.yaw,
+      pitch: WALK_SPAWN.pitch,
+      eyeHeight: 1.65,
+      bobPhase: 0,
+      autoDoors: true,
+      headBob: true,
+      isPointerLocked: false,
+      overlayDismissed: false,
+      roomKey: 'rellano',
+      nearestDoor: null
+    };
+
+    const walkKeys = new Set();
+    const walkPad = { fwd: false, back: false, left: false, right: false, turnL: false, turnR: false };
+    let walkStaticColliders = null;
+
+    function buildWalkStaticColliders() {
+      if (walkStaticColliders) return walkStaticColliders;
+      const boxes = [];
+
+      // 1. Muros sólidos en WALL_SEGMENTS_3D (cuidado en D11 x:3.09..3.65, z=11.09 para garantizar paso de 0.50 m libre)
+      WALL_SEGMENTS_3D.forEach(seg => {
+        const isH = Math.abs(seg.y1 - seg.y2) < 0.001;
+        const halfT = Math.min(seg.t * 0.5, 0.025);
+        if (isH) {
+          let minX = Math.min(seg.x1, seg.x2);
+          let maxX = Math.max(seg.x1, seg.x2);
+          if (Math.abs(seg.y1 - 11.09) < 0.01 && Math.abs(maxX - 3.09) < 0.01) maxX = 3.05;
+          boxes.push({ minX, maxX, minZ: seg.y1 - halfT, maxZ: seg.y1 + halfT });
+        } else {
+          const minZ = Math.min(seg.y1, seg.y2);
+          const maxZ = Math.max(seg.y1, seg.y2);
+          if (Math.abs(seg.x1 - 3.55) < 0.01 && minZ >= 10.90) {
+            boxes.push({ minX: 3.55, maxX: 3.61, minZ, maxZ });
+          } else {
+            boxes.push({ minX: seg.x1 - halfT, maxX: seg.x1 + halfT, minZ, maxZ });
+          }
+        }
+      });
+
+      // 2. Barandilla frontal balcón (z=0) y columna estructural Hab. 4
+      boxes.push({ minX: 0, maxX: 2.93, minZ: -0.04, maxZ: 0.04 });
+      boxes.push({ minX: 5.15, maxX: 5.33, minZ: 5.97, maxZ: 6.15 });
+
+      // 3. Ventanas cerradas (W02..W08 completas; W01 solo hoja Este fija)
+      WINDOWS_3D.forEach(win => {
+        const halfT = 0.03;
+        if (win.id === 'W01') {
+          const mid = (win.a + win.b) / 2;
+          boxes.push({ minX: mid - 0.03, maxX: win.b, minZ: win.pos - halfT, maxZ: win.pos + halfT });
+        } else if (win.orient === 'H') {
+          boxes.push({ minX: win.a, maxX: win.b, minZ: win.pos - halfT, maxZ: win.pos + halfT });
+        } else {
+          boxes.push({ minX: win.pos - halfT, maxX: win.pos + halfT, minZ: win.a, maxZ: win.b });
+        }
+      });
+
+      // 4. Paredes exteriores del Rellano (alineadas exactas: Norte z=10.09..10.16, Este x=5.10, Sur z=11.25 desde x=3.65)
+      boxes.push({ minX: 3.55, maxX: 5.14, minZ: 10.07, maxZ: 10.17 }); // Norte
+      boxes.push({ minX: 5.06, maxX: 5.14, minZ: 10.09, maxZ: 11.25 }); // Este
+      boxes.push({ minX: 3.65, maxX: 5.14, minZ: 11.21, maxZ: 11.29 }); // Sur
+
+      walkStaticColliders = boxes;
+      return boxes;
+    }
+
+    function resolveCircleAABB(pos, r, box) {
+      const cx = Math.max(box.minX, Math.min(pos.x, box.maxX));
+      const cz = Math.max(box.minZ, Math.min(pos.z, box.maxZ));
+      const dx = pos.x - cx;
+      const dz = pos.z - cz;
+      const d2 = dx * dx + dz * dz;
+      if (d2 >= r * r) return;
+      if (d2 > 1e-10) {
+        const d = Math.sqrt(d2);
+        const push = r - d;
+        pos.x += (dx / d) * push;
+        pos.z += (dz / d) * push;
+      } else {
+        const dl = pos.x - box.minX, dr = box.maxX - pos.x;
+        const dt = pos.z - box.minZ, db = box.maxZ - pos.z;
+        const m = Math.min(dl, dr, dt, db);
+        if (m === dl) pos.x = box.minX - r;
+        else if (m === dr) pos.x = box.maxX + r;
+        else if (m === dt) pos.z = box.minZ - r;
+        else pos.z = box.maxZ + r;
+      }
+    }
+
+    function resolveWalkCollisions(pos) {
+      const staticBoxes = buildWalkStaticColliders();
+      for (let iter = 0; iter < 3; iter++) {
+        for (let i = 0; i < staticBoxes.length; i++) {
+          resolveCircleAABB(pos, WALK_PLAYER_RADIUS, staticBoxes[i]);
+        }
+        for (let i = 0; i < doorAnimRecords3D.length; i++) {
+          const dr = doorAnimRecords3D[i];
+          if (dr.curOpen < 0.45 && dr.box) {
+            resolveCircleAABB(pos, WALK_PLAYER_RADIUS, dr.box);
+          }
+        }
+      }
+    }
+
+    function getWalkLocationInfo(px, pz) {
+      const rk = getRoomAt(px, pz);
+      if (rk && ROOMS[rk]) {
+        const r = ROOMS[rk];
+        const isExt = rk === 'balcon' || rk === 'patio_trasero' || rk === 'patio_luces';
+        return {
+          roomKey: rk,
+          name: r.name,
+          ceilText: isExt ? 'Exterior' : `${r.wallH.toFixed(2).replace('.', ',')} m`
+        };
+      }
+      if (px >= 3.50 && px <= 5.20 && pz >= 10.05 && pz <= 11.30) {
+        return { roomKey: 'rellano', name: 'Rellano / Entrada', ceilText: '2,25 m' };
+      }
+      return { roomKey: null, name: 'Exterior', ceilText: 'Exterior' };
+    }
+
+    function applyDoorAnimTransform(dr) {
+      if (dr.type === 'sliding') {
+        if (dr.slideGroup) dr.slideGroup.position.x = dr.curOpen * dr.maxSlide;
+      } else {
+        const ang = dr.curOpen * dr.maxAngle;
+        const dx = dr.uxC * Math.cos(ang) + dr.uxO * Math.sin(ang);
+        const dz = dr.uzC * Math.cos(ang) + dr.uzO * Math.sin(ang);
+        dr.pivot.rotation.y = Math.atan2(-dz, dx);
+      }
+    }
+
+    function restoreStaticDoors3D() {
+      doorAnimRecords3D.forEach(dr => {
+        dr.curOpen = 0;
+        dr.manualTarget = null;
+        if (dr.type === 'sliding') {
+          if (dr.slideGroup) dr.slideGroup.position.x = 0;
+        } else {
+          const ang = dr.staticAngle;
+          const dx = dr.uxC * Math.cos(ang) + dr.uxO * Math.sin(ang);
+          const dz = dr.uzC * Math.cos(ang) + dr.uzO * Math.sin(ang);
+          dr.pivot.rotation.y = Math.atan2(-dz, dx);
+        }
+      });
+    }
+
+    function toggleNearestWalkDoor() {
+      const dr = walkState.nearestDoor;
+      if (!dr) return false;
+      dr.manualTarget = dr.curOpen > 0.45 ? 0 : 1;
+      return true;
+    }
+
+    function updateWalkOverlayUI() {
+      const ov = document.getElementById('paseo-play-overlay');
+      if (ov) ov.classList.toggle('hidden', walkState.overlayDismissed || walkState.isPointerLocked);
+      const label = walkState.isPointerLocked ? '🔓 ESC para soltar ratón' : '🎮 Jugar / Bloquear ratón';
+      const b1 = document.getElementById('btn-paseo-play');
+      const b2 = document.getElementById('btn-paseo-hud-play');
+      if (b1) b1.textContent = label;
+      if (b2) b2.textContent = label;
+    }
+
+    function requestWalkPointerLock() {
+      walkState.overlayDismissed = true;
+      updateWalkOverlayUI();
+      const canvas = document.getElementById('three-canvas');
+      if (canvas && canvas.requestPointerLock) {
+        try {
+          const p = canvas.requestPointerLock();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (_) {}
+      }
+    }
+
+    function teleportWalk3D(x, z, yaw, pitch = -0.04) {
+      walkState.x = x;
+      walkState.z = z;
+      walkState.vx = 0;
+      walkState.vz = 0;
+      walkState.yaw = yaw;
+      walkState.pitch = pitch;
+      walkState.bobPhase = 0;
+      walkState.overlayDismissed = true;
+      updateWalkOverlayUI();
+      updateWalkCameraTransform();
+      updateWalkRoomHUD();
+      drawWalkMinimap();
+    }
+
+    function resetWalkToFrontDoor() {
+      doorAnimRecords3D.forEach(dr => {
+        dr.curOpen = 0;
+        dr.manualTarget = null;
+        applyDoorAnimTransform(dr);
+      });
+      walkState.x = WALK_SPAWN.x;
+      walkState.z = WALK_SPAWN.z;
+      walkState.vx = 0;
+      walkState.vz = 0;
+      walkState.yaw = WALK_SPAWN.yaw;
+      walkState.pitch = WALK_SPAWN.pitch;
+      walkState.bobPhase = 0;
+      updateWalkCameraTransform();
+      updateWalkRoomHUD();
+      drawWalkMinimap();
+    }
+
+    function enterWalkMode3D() {
+      if (!threeInitialized) initThreeViewer();
+      camera3D.fov = 68;
+      camera3D.near = 0.04;
+      camera3D.rotation.order = 'YXZ';
+      camera3D.updateProjectionMatrix();
+
+      resizeThreeViewer();
+      rebuildAllUserFurniture3D();
+      applyCutawayAndVisibility3D(true);
+      syncAllUserFurniture3DTransforms();
+      applyFloorMode3D();
+      updateLighting3D();
+
+      labels3D.forEach(d => { d.el.style.opacity = '0'; });
+
+      walkKeys.clear();
+      Object.keys(walkPad).forEach(k => { walkPad[k] = false; });
+      walkState.overlayDismissed = false;
+      resetWalkToFrontDoor();
+      updateWalkOverlayUI();
+    }
+
+    function exitWalkMode3D() {
+      if (document.pointerLockElement) {
+        try { document.exitPointerLock(); } catch (_) {}
+      }
+      walkKeys.clear();
+      Object.keys(walkPad).forEach(k => { walkPad[k] = false; });
+      walkState.isPointerLocked = false;
+
+      if (threeInitialized) {
+        restoreStaticDoors3D();
+        camera3D.fov = 45;
+        camera3D.near = 0.05;
+        camera3D.rotation.order = 'XYZ';
+        camera3D.updateProjectionMatrix();
+        updateOrbitCamera();
+        applyCutawayAndVisibility3D(true);
+        syncAllUserFurniture3DTransforms();
+        updateLighting3D();
+      }
+    }
+
+    function updateWalkCameraTransform() {
+      if (!camera3D) return;
+      const bobOffset = walkState.headBob ? Math.sin(walkState.bobPhase) * 0.022 : 0;
+      camera3D.position.set(walkState.x, walkState.eyeHeight + bobOffset, walkState.z);
+      camera3D.rotation.set(walkState.pitch, walkState.yaw, 0, 'YXZ');
+      if (walkPlayerFillLight3D) {
+        walkPlayerFillLight3D.position.set(
+          camera3D.position.x,
+          Math.min(camera3D.position.y + 0.14, 2.12),
+          camera3D.position.z
+        );
+      }
+    }
+
+    function updateWalkRoomHUD() {
+      const info = getWalkLocationInfo(walkState.x, walkState.z);
+      walkState.roomKey = info.roomKey;
+      const pill = document.getElementById('paseo-room-text');
+      if (pill) pill.textContent = `📍 ${info.name} · Techo: ${info.ceilText}`;
+      const panelCeil = document.getElementById('paseo-panel-ceil');
+      if (panelCeil) panelCeil.textContent = info.ceilText === 'Exterior' ? 'Exterior' : `Techo ${info.ceilText}`;
+    }
+
+    function updateWalkMode3D(dt) {
+      // 1. Giro por teclado o D-Pad
+      const turnSpeed = 1.95;
+      if (walkKeys.has('ArrowLeft') || walkKeys.has('KeyQ') || walkPad.turnL) walkState.yaw += turnSpeed * dt;
+      if (walkKeys.has('ArrowRight') || walkPad.turnR) walkState.yaw -= turnSpeed * dt;
+
+      // 2. Movimiento WASD / Flechas / D-Pad
+      let moveF = 0, moveR = 0;
+      if (walkKeys.has('KeyW') || walkKeys.has('ArrowUp') || walkPad.fwd) moveF += 1;
+      if (walkKeys.has('KeyS') || walkKeys.has('ArrowDown') || walkPad.back) moveF -= 1;
+      if (walkKeys.has('KeyD') || walkPad.right) moveR += 1;
+      if (walkKeys.has('KeyA') || walkPad.left) moveR -= 1;
+
+      const fwdX = -Math.sin(walkState.yaw), fwdZ = -Math.cos(walkState.yaw);
+      const rightX = Math.cos(walkState.yaw), rightZ = -Math.sin(walkState.yaw);
+
+      let wishX = fwdX * moveF + rightX * moveR;
+      let wishZ = fwdZ * moveF + rightZ * moveR;
+      const wishLen = Math.hypot(wishX, wishZ);
+      const sprint = walkKeys.has('ShiftLeft') || walkKeys.has('ShiftRight');
+      const maxSpeed = sprint ? 2.8 : 1.75;
+      if (wishLen > 0.001) {
+        wishX = (wishX / wishLen) * maxSpeed;
+        wishZ = (wishZ / wishLen) * maxSpeed;
+        if (!walkState.overlayDismissed) {
+          walkState.overlayDismissed = true;
+          updateWalkOverlayUI();
+        }
+      }
+
+      const accel = wishLen > 0.001 ? 13.0 : 15.0;
+      const blend = 1 - Math.exp(-accel * dt);
+      walkState.vx += (wishX - walkState.vx) * blend;
+      walkState.vz += (wishZ - walkState.vz) * blend;
+
+      const stepX = walkState.vx * dt;
+      const stepZ = walkState.vz * dt;
+      const stepDist = Math.hypot(stepX, stepZ);
+      if (stepDist > 1e-5) {
+        const steps = Math.max(1, Math.ceil(stepDist / 0.06));
+        const pos = { x: walkState.x, z: walkState.z };
+        for (let s = 0; s < steps; s++) {
+          pos.x += stepX / steps;
+          pos.z += stepZ / steps;
+          resolveWalkCollisions(pos);
+        }
+        const moved = Math.hypot(pos.x - walkState.x, pos.z - walkState.z);
+        walkState.x = pos.x;
+        walkState.z = pos.z;
+        if (moved > 0.0005) {
+          walkState.bobPhase += moved * 6.8;
+        }
+      } else {
+        const targetPhase = Math.round(walkState.bobPhase / Math.PI) * Math.PI;
+        walkState.bobPhase += (targetPhase - walkState.bobPhase) * Math.min(1, dt * 8);
+      }
+
+      // 3. Puertas interactivas animadas (auto-apertura al acercarse + cierre suave + tecla E)
+      let bestDoor = null, bestScore = Infinity;
+      const doorLerp = 1 - Math.exp(-9.5 * dt);
+      for (let i = 0; i < doorAnimRecords3D.length; i++) {
+        const dr = doorAnimRecords3D[i];
+        const dx = dr.mx - walkState.x;
+        const dz = dr.mz - walkState.z;
+        const dist = Math.hypot(dx, dz);
+
+        if (dist > 2.0) dr.manualTarget = null;
+
+        let targetOpen = dr.curOpen;
+        const openDist = dr.id === 'D09' ? 0.84 : 1.05;
+        if (dr.manualTarget !== null) {
+          targetOpen = dr.manualTarget;
+        } else if (walkState.autoDoors) {
+          if (dist <= openDist) targetOpen = 1;
+          else if (dist > 2.0) targetOpen = 0;
+        }
+
+        if (Math.abs(targetOpen - dr.curOpen) > 0.001) {
+          dr.curOpen += (targetOpen - dr.curOpen) * doorLerp;
+          if (Math.abs(targetOpen - dr.curOpen) < 0.004) dr.curOpen = targetOpen;
+          applyDoorAnimTransform(dr);
+        }
+
+        if (dist < 1.85) {
+          const dot = dist > 0.05 ? (dx * fwdX + dz * fwdZ) / dist : 1;
+          if (dot > 0.15 || dist < 1.0) {
+            const score = dist - dot * 0.45;
+            if (score < bestScore) { bestScore = score; bestDoor = dr; }
+          }
+        }
+      }
+      walkState.nearestDoor = bestDoor;
+      const promptEl = document.getElementById('paseo-door-prompt');
+      if (promptEl) {
+        if (bestDoor) {
+          const verb = bestDoor.curOpen > 0.45 ? 'Cerrar' : 'Abrir';
+          promptEl.textContent = `[E] ${verb}: ${bestDoor.label}`;
+          promptEl.classList.remove('hidden');
+        } else {
+          promptEl.classList.add('hidden');
+        }
+      }
+
+      // 4. Cámara, HUD y minimapa en vivo
+      updateWalkCameraTransform();
+      updateWalkRoomHUD();
+      drawWalkMinimap();
+    }
+
+    function drawWalkMinimap() {
+      const c = document.getElementById('paseo-minimap');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const W = c.width, H = c.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#0b1220';
+      ctx.fillRect(0, 0, W, H);
+
+      const s = 14.8, ox = 16, oz = 10;
+      const tx = x => ox + x * s;
+      const tz = z => oz + z * s;
+
+      // Suelo del Rellano (alineado a z=10.09..11.25)
+      ctx.fillStyle = walkState.roomKey === 'rellano' ? 'rgba(56, 189, 248, 0.35)' : '#1e293b';
+      ctx.fillRect(tx(3.55), tz(10.09), (5.10 - 3.55) * s, (11.25 - 10.09) * s);
+
+      // Todas las 14 estancias
+      ROOM_LIST_3D.forEach(rk => {
+        const r = ROOMS[rk];
+        const isCur = walkState.roomKey === rk;
+        const isExt = rk === 'balcon' || rk === 'patio_trasero';
+        ctx.fillStyle = isCur ? 'rgba(56, 189, 248, 0.42)' : (isExt ? '#172554' : '#1e293b');
+        if (r.poly) {
+          ctx.beginPath();
+          r.poly.forEach(([px, py], idx) => idx === 0 ? ctx.moveTo(tx(px), tz(py)) : ctx.lineTo(tx(px), tz(py)));
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.fillRect(tx(r.x), tz(r.y), r.w * s, r.h * s);
+        }
+      });
+
+      // Muros sólidos + Rellano + barandilla balcón
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      WALL_SEGMENTS_3D.forEach(seg => {
+        ctx.moveTo(tx(seg.x1), tz(seg.y1));
+        ctx.lineTo(tx(seg.x2), tz(seg.y2));
+      });
+      ctx.moveTo(tx(0), tz(0)); ctx.lineTo(tx(2.93), tz(0));
+      ctx.moveTo(tx(3.55), tz(10.09)); ctx.lineTo(tx(5.10), tz(10.09));
+      ctx.lineTo(tx(5.10), tz(11.25)); ctx.lineTo(tx(3.65), tz(11.25));
+      ctx.stroke();
+
+      // Estado de puertas (verde abiertas, ámbar cerradas)
+      doorAnimRecords3D.forEach(dr => {
+        ctx.strokeStyle = dr.curOpen > 0.45 ? '#34d399' : '#f59e0b';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        if (dr.box) {
+          const x1 = dr.box.minX, x2 = dr.box.maxX, z1 = dr.box.minZ, z2 = dr.box.maxZ;
+          if (x2 - x1 >= z2 - z1) {
+            const zm = (z1 + z2) / 2;
+            ctx.moveTo(tx(x1), tz(zm)); ctx.lineTo(tx(x2), tz(zm));
+          } else {
+            const xm = (x1 + x2) / 2;
+            ctx.moveTo(tx(xm), tz(z1)); ctx.lineTo(tx(xm), tz(z2));
+          }
+        }
+        ctx.stroke();
+      });
+
+      // Cono FOV (68°) + marcador del jugador
+      const px = tx(walkState.x), pz = tz(walkState.z);
+      const fwdX = -Math.sin(walkState.yaw), fwdZ = -Math.cos(walkState.yaw);
+      const ang = Math.atan2(fwdZ, fwdX);
+      const halfFov = 34 * Math.PI / 180;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+      ctx.beginPath();
+      ctx.moveTo(px, pz);
+      ctx.arc(px, pz, 28, ang - halfFov, ang + halfFov);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(px, pz, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 9px JetBrains Mono, monospace';
+      ctx.fillText('N ↑', W - 24, 13);
+    }
+
+    function setupWalkControls3D(canvas) {
+      const drag = { active: false, pid: null, startX: 0, startY: 0, lastX: 0, lastY: 0, moved: false };
+
+      document.addEventListener('pointerlockchange', () => {
+        walkState.isPointerLocked = (document.pointerLockElement === canvas);
+        updateWalkOverlayUI();
+      });
+
+      document.addEventListener('mousemove', (e) => {
+        if (activeMainTab !== 'paseo3d' || !walkState.isPointerLocked) return;
+        const mx = Math.max(-120, Math.min(120, e.movementX || 0));
+        const my = Math.max(-120, Math.min(120, e.movementY || 0));
+        walkState.yaw -= mx * 0.0024;
+        walkState.pitch = Math.max(-1.22, Math.min(1.22, walkState.pitch - my * 0.0024));
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (activeMainTab !== 'paseo3d' || walkState.isPointerLocked) return;
+        walkState.overlayDismissed = true;
+        updateWalkOverlayUI();
+        drag.active = true;
+        drag.pid = e.pointerId;
+        drag.startX = drag.lastX = e.clientX;
+        drag.startY = drag.lastY = e.clientY;
+        drag.moved = false;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (activeMainTab !== 'paseo3d' || !drag.active || e.pointerId !== drag.pid) return;
+        const dx = e.clientX - drag.lastX, dy = e.clientY - drag.lastY;
+        drag.lastX = e.clientX; drag.lastY = e.clientY;
+        if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 5) drag.moved = true;
+        walkState.yaw -= dx * 0.0042;
+        walkState.pitch = Math.max(-1.22, Math.min(1.22, walkState.pitch - dy * 0.0042));
+      });
+
+      function endDrag(e) {
+        if (!drag.active || e.pointerId !== drag.pid) return;
+        drag.active = false;
+        if (!drag.moved && activeMainTab === 'paseo3d') toggleNearestWalkDoor();
+      }
+      window.addEventListener('pointerup', endDrag);
+      window.addEventListener('pointercancel', endDrag);
+    }
+
+    // Listeners teclado, HUD y panel lateral Paseo 3D
+    window.addEventListener('keydown', (e) => {
+      if (activeMainTab !== 'paseo3d') return;
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || (document.activeElement && document.activeElement.isContentEditable)) return;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+      walkKeys.add(e.code);
+      if ((e.code === 'KeyE' || e.key === 'e' || e.key === 'E') && !e.repeat) {
+        e.preventDefault();
+        toggleNearestWalkDoor();
+      }
+    });
+    window.addEventListener('keyup', (e) => { walkKeys.delete(e.code); });
+    window.addEventListener('blur', () => {
+      walkKeys.clear();
+      Object.keys(walkPad).forEach(k => { walkPad[k] = false; });
+    });
+
+    document.getElementById('btn-paseo-play').addEventListener('click', requestWalkPointerLock);
+    document.getElementById('btn-paseo-hud-play').addEventListener('click', requestWalkPointerLock);
+    document.getElementById('paseo-play-overlay').addEventListener('click', requestWalkPointerLock);
+    document.getElementById('btn-paseo-reset-door').addEventListener('click', resetWalkToFrontDoor);
+    document.getElementById('paseo-door-prompt').addEventListener('click', toggleNearestWalkDoor);
+
+    document.querySelectorAll('.paseo-tp-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tp = WALK_TELEPORTS[btn.dataset.tp];
+        if (tp) teleportWalk3D(tp.x, tp.z, tp.yaw, tp.pitch);
+      });
+    });
+
+    document.getElementById('slider-paseo-eye').addEventListener('input', (e) => {
+      walkState.eyeHeight = Number(e.target.value) || 1.65;
+      document.getElementById('lbl-paseo-eye').textContent = `${walkState.eyeHeight.toFixed(2).replace('.', ',')} m`;
+    });
+    document.getElementById('toggle-paseo-autodoors').addEventListener('change', (e) => {
+      walkState.autoDoors = e.target.checked;
+    });
+    document.getElementById('toggle-paseo-headbob').addEventListener('change', (e) => {
+      walkState.headBob = e.target.checked;
+    });
+    document.getElementById('btn-paseo-lighting').addEventListener('click', () => {
+      isNight3D = !isNight3D;
+      updateLighting3D();
+    });
+    document.getElementById('btn-paseo-preset-all').addEventListener('click', () => {
+      loadAllPresets();
+      if (activeMainTab === 'paseo3d') {
+        syncAllUserFurniture3DTransforms();
+        updateLighting3D();
+      }
+    });
+    document.getElementById('btn-paseo-clear').addEventListener('click', () => {
+      userFurniture = [];
+      selectedFurnId = null;
+      syncAppState({ save: true, render2D: true, render3D: true, rebuild3D: true });
+    });
+
+    document.querySelectorAll('.walk-pad-btn').forEach(btn => {
+      const dir = btn.dataset.walkPad;
+      const on = (e) => { e.preventDefault(); e.stopPropagation(); walkPad[dir] = true; };
+      const off = (e) => { e.preventDefault(); e.stopPropagation(); walkPad[dir] = false; };
+      btn.addEventListener('pointerdown', on);
+      btn.addEventListener('pointerup', off);
+      btn.addEventListener('pointerleave', off);
+      btn.addEventListener('pointercancel', off);
+    });
+
+    // Bucle de animación 3D (compartido Tab 3 Órbita y Tab 4 Paseo 1ª Persona)
     const tmpV3 = typeof THREE !== 'undefined' ? new THREE.Vector3() : null;
+    let lastFrameTime3D = performance.now();
     function animate3D() {
       requestAnimationFrame(animate3D);
+      const now = performance.now();
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime3D) / 1000));
+      lastFrameTime3D = now;
+
+      if (activeMainTab === 'paseo3d') {
+        updateWalkMode3D(dt);
+        renderer3D.render(scene3D, camera3D);
+        return;
+      }
       if (activeMainTab !== 'comparativa3d') return;
       if (orbit.goal) {
         orbit.goal.t = Math.min(1, orbit.goal.t + 0.065);
