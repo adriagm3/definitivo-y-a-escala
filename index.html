@@ -1611,6 +1611,10 @@
             <span class="font-medium text-slate-700">Balanceo suave al caminar (Head-Bob)</span>
             <input type="checkbox" id="toggle-paseo-headbob" checked class="w-4 h-4 accent-blue-600 rounded">
           </label>
+          <label class="flex items-center justify-between cursor-pointer select-none">
+            <span class="font-medium text-slate-700">Ventiladores de techo girando</span>
+            <input type="checkbox" id="toggle-paseo-fans" checked class="w-4 h-4 accent-blue-600 rounded">
+          </label>
         </div>
 
         <!-- 4. Ambiente, Suelo y Mobiliario en vivo -->
@@ -3306,6 +3310,7 @@
     const wallRecords3D = [];
     const openingRecords3D = [];
     const doorAnimRecords3D = []; // D01..D12 abatibles + W01 balconera corredera
+    const ceilingFanRotors3D = []; // Aspas rotatorias de ventiladores de techo (Pestaña 4)
     const fixtureGroups3D = [];
     const tallFixtureRecords3D = [];
     const sweepMeshes3D = [];
@@ -3535,6 +3540,108 @@
       mat.userData.rgbDay = baseDay;
       mat.emissiveIntensity = isNight3D ? baseNight : baseDay;
       return mat;
+    }
+
+    // Constructor reutilizable de armarios realistas (empotrados + catálogo): origen vertical centrado [-h/2..+h/2] para cutaway limpio
+    function buildWardrobeVisual3D(w, h, d, faceDir = '+Z', style = {}) {
+      const root = new THREE.Group();
+      const inner = new THREE.Group();
+      let spanW = w, spanD = d;
+      if (faceDir === '+X') { spanW = d; spanD = w; inner.rotation.y = Math.PI / 2; }
+      else if (faceDir === '-X') { spanW = d; spanD = w; inner.rotation.y = -Math.PI / 2; }
+      else if (faceDir === '-Z') { inner.rotation.y = Math.PI; }
+      root.add(inner);
+
+      const bodyCol = style.bodyColor !== undefined ? style.bodyColor : 0xf4f2ee;
+      const panelCol = style.panelColor !== undefined ? style.panelColor : 0xe9e6df;
+      const trimCol = style.trimColor !== undefined ? style.trimColor : 0xe2ded6;
+      const plinthCol = style.plinthColor !== undefined ? style.plinthColor : 0xd6d1c8;
+      const seamCol = style.seamColor !== undefined ? style.seamColor : 0x475569;
+      const handleCol = style.handleColor !== undefined ? style.handleColor : 0x334155;
+
+      const bodyMat = new THREE.MeshStandardMaterial({ color: bodyCol, roughness: 0.48, metalness: 0.02 });
+      const panelMat = new THREE.MeshStandardMaterial({ color: panelCol, roughness: 0.54 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: trimCol, roughness: 0.50 });
+      const plinthMat = new THREE.MeshStandardMaterial({ color: plinthCol, roughness: 0.62 });
+      const seamMat = new THREE.MeshStandardMaterial({ color: seamCol, roughness: 0.72 });
+      const handleMat = new THREE.MeshStandardMaterial({ color: handleCol, roughness: 0.28, metalness: 0.72 });
+
+      const y0 = -h / 2, yTop = h / 2;
+      const plinthH = 0.08, corniceH = 0.055;
+      const mainH = Math.max(0.4, h - plinthH - corniceH);
+      const mainY = y0 + plinthH + mainH / 2;
+      const frontZ = spanD / 2;
+
+      // Zócalo inferior ligeramente remetido en el frente
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(spanW - 0.01, plinthH, spanD - 0.018), plinthMat);
+      plinth.position.set(0, y0 + plinthH / 2, -0.009);
+      plinth.castShadow = true; plinth.receiveShadow = true; inner.add(plinth);
+
+      // Cuerpo principal del armario (laca mate/madera)
+      const carcass = new THREE.Mesh(new THREE.BoxGeometry(spanW, mainH, spanD - 0.016), bodyMat);
+      carcass.position.set(0, mainY, -0.008);
+      carcass.castShadow = true; carcass.receiveShadow = true; inner.add(carcass);
+
+      // Cornisa superior ligeramente volada
+      const cornice = new THREE.Mesh(new THREE.BoxGeometry(spanW + 0.008, corniceH, spanD + 0.012), trimMat);
+      cornice.position.set(0, yTop - corniceH / 2, 0.006);
+      cornice.castShadow = true; cornice.receiveShadow = true; inner.add(cornice);
+
+      // Puertas abatibles (2 a 4 hojas) + maletero superior si h >= 2.15 m
+      const nDoors = style.doors || (spanW >= 2.0 ? 4 : (spanW >= 1.35 ? 3 : 2));
+      const hasLoft = style.hasLoft !== undefined ? style.hasLoft : (h >= 2.15);
+      const loftH = hasLoft ? Math.min(0.68, Math.max(0.40, mainH * 0.24)) : 0;
+      const lowerH = hasLoft ? (mainH - loftH - 0.010) : mainH;
+      const doorW = (spanW - 0.024) / nDoors;
+      const gap = 0.009;
+
+      // Fondo oscuro tras las juntas de puerta para sombras nítidas
+      const seamBack = new THREE.Mesh(new THREE.BoxGeometry(spanW - 0.012, mainH - 0.006, 0.006), seamMat);
+      seamBack.position.set(0, mainY, frontZ - 0.014);
+      inner.add(seamBack);
+
+      const addDoorLeaf = (cx, cy, dw, dh, isUpper, doorIdx) => {
+        const lw = Math.max(0.12, dw - gap);
+        const lh = Math.max(0.18, dh - gap);
+        const leaf = new THREE.Mesh(new THREE.BoxGeometry(lw, lh, 0.018), bodyMat);
+        leaf.position.set(cx, cy, frontZ - 0.003);
+        leaf.castShadow = true; leaf.receiveShadow = true; inner.add(leaf);
+
+        // Panel moldurado interior ligeramente rebajado (estilo armario carpintería real)
+        const marginX = Math.min(0.055, lw * 0.16);
+        const marginY = Math.min(0.065, lh * 0.16);
+        if (lw > 0.20 && lh > 0.26) {
+          const inset = new THREE.Mesh(new THREE.BoxGeometry(lw - marginX * 2, lh - marginY * 2, 0.005), panelMat);
+          inset.position.set(cx, cy, frontZ + 0.0045); inner.add(inset);
+          // Finas molduras horizontales/verticales de borde
+          const bTop = new THREE.Mesh(new THREE.BoxGeometry(lw - marginX * 1.85, 0.010, 0.007), trimMat);
+          bTop.position.set(cx, cy + lh / 2 - marginY, frontZ + 0.0055); inner.add(bTop);
+          const bBot = new THREE.Mesh(new THREE.BoxGeometry(lw - marginX * 1.85, 0.010, 0.007), trimMat);
+          bBot.position.set(cx, cy - lh / 2 + marginY, frontZ + 0.0055); inner.add(bBot);
+        }
+
+        // Tirador metálico vertical emparejado junto a la junta central de cada par de puertas
+        const pairRight = (doorIdx % 2 === 0);
+        const hx = cx + (pairRight ? (lw / 2 - 0.042) : (-lw / 2 + 0.042));
+        const hLen = isUpper ? Math.min(0.14, lh * 0.34) : Math.min(0.28, lh * 0.18);
+        const hy = isUpper ? (cy - lh / 2 + 0.06 + hLen / 2) : (y0 + Math.min(1.06, plinthH + lowerH * 0.56));
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, hLen, 8), handleMat);
+        bar.position.set(hx, hy, frontZ + 0.022); bar.castShadow = true; inner.add(bar);
+        [-hLen * 0.38, hLen * 0.38].forEach(oy => {
+          const st = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.018, 6), handleMat);
+          st.rotation.x = Math.PI / 2; st.position.set(hx, hy + oy, frontZ + 0.013); inner.add(st);
+        });
+      };
+
+      for (let i = 0; i < nDoors; i++) {
+        const cx = -spanW / 2 + 0.012 + doorW * (i + 0.5);
+        addDoorLeaf(cx, y0 + plinthH + lowerH / 2, doorW, lowerH, false, i);
+        if (hasLoft) {
+          addDoorLeaf(cx, y0 + plinthH + lowerH + 0.010 + loftH / 2, doorW, loftH, true, i);
+        }
+      }
+
+      return root;
     }
 
     let _salonTexCache = null;
@@ -3845,22 +3952,17 @@
         pc.position.set(wM / 2 - 0.16, 0.22, dM / 2 - 0.26); g.add(pc);
       } else if (kind === 'wardrobe') {
         const h = 2.10;
-        const bodyMat = new THREE.MeshStandardMaterial({ color: colHex, roughness: 0.55 });
-        const plinth = new THREE.Mesh(new THREE.BoxGeometry(wM - 0.03, 0.08, dM - 0.04), darkMetal);
-        plinth.position.y = 0.04; g.add(plinth);
-        const body = new THREE.Mesh(new THREE.BoxGeometry(wM, h - 0.08, dM), bodyMat);
-        body.position.y = 0.08 + (h - 0.08) / 2; body.castShadow = true; body.receiveShadow = true; g.add(body);
-        const nDoors = wM >= 1.35 ? 3 : 2;
-        for (let i = 1; i < nDoors; i++) {
-          const sx = -wM / 2 + (wM / nDoors) * i;
-          const seam = new THREE.Mesh(new THREE.BoxGeometry(0.012, h - 0.14, 0.01), darkMetal);
-          seam.position.set(sx, h / 2 + 0.02, dM / 2 + 0.004); g.add(seam);
-        }
-        for (let i = 0; i < nDoors; i++) {
-          const hx = -wM / 2 + (wM / nDoors) * (i + 0.5) + (i % 2 === 0 ? 0.06 : -0.06);
-          const handle = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.22, 0.025), darkMetal);
-          handle.position.set(hx, 1.08, dM / 2 + 0.015); g.add(handle);
-        }
+        const wVisual = buildWardrobeVisual3D(wM, h, dM, '+Z', {
+          bodyColor: colHex.getHex(),
+          panelColor: colHex.clone().multiplyScalar(0.93).getHex(),
+          trimColor: colHex.clone().multiplyScalar(0.88).getHex(),
+          plinthColor: 0x334155,
+          seamColor: 0x334155,
+          handleColor: 0x1e293b,
+          hasLoft: false
+        });
+        wVisual.position.y = h / 2;
+        g.add(wVisual);
       } else if (kind === 'sofa') {
         const fabricMat = new THREE.MeshStandardMaterial({ color: colHex, roughness: 0.88 });
         const backMat = new THREE.MeshStandardMaterial({ color: colHex.clone().multiplyScalar(0.84), roughness: 0.9 });
@@ -5899,10 +6001,12 @@
       const cabMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.48 });
       const darkAppMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.3 });
 
-      // Armarios empotrados (Hab 3: 2.70 m en techo 2.75 m + Decoración Emo pared Este cutaway-aware)
+      // Armarios empotrados realistas (Hab 3: 4 puertas + maletero, 2.70 m en techo 2.75 m + Decoración Emo pared Este cutaway-aware)
       addFixtureGroup(['hab3'], [], g => {
-        const w3 = new THREE.Mesh(new THREE.BoxGeometry(0.47, 2.70, 2.50), cabMat);
-        w3.position.set(2.96 + 0.235, 1.35, 0.87 + 1.25); w3.castShadow = true; g.add(w3);
+        const w3 = buildWardrobeVisual3D(0.47, 2.70, 2.50, '+X', {
+          bodyColor: 0xf4f2ee, panelColor: 0xe8e4dc, trimColor: 0xded9cf, plinthColor: 0xd0cac0, handleColor: 0x27272a, doors: 4, hasLoft: true
+        });
+        w3.position.set(2.96 + 0.235, 1.35, 0.87 + 1.25); g.add(w3);
         tallFixtureRecords3D.push({ mesh: w3, fullH: 2.70, fullY: 1.35, mode: 'scale', room: 'hab3', wallNormal: [-1, 0] });
 
         // Decoración pared Este Hab. 3 (tapiz gótico oscuro + espada medieval vertical + grid 3×3 vinilos emo + tira LED)
@@ -6111,9 +6215,11 @@
         g.add(hab4YahizaDecor3D);
       });
       addFixtureGroup(['hab2'], [], g => {
-        // Armario empotrado NO: fondo exacto 0.70 m (cara interior pared 0.99 -> frente 1.65 m; deja 2.90 m hasta pared Este 4.55 m)
-        const w2 = new THREE.Mesh(new THREE.BoxGeometry(0.66, 2.22, 1.03), cabMat);
-        w2.position.set(1.32, 1.11, 8.705); w2.castShadow = true; g.add(w2);
+        // Armario empotrado NO realista (2 puertas + maletero): fondo exacto 0.70 m (cara interior pared 0.99 -> frente 1.65 m; deja 2.90 m hasta pared Este 4.55 m)
+        const w2 = buildWardrobeVisual3D(0.66, 2.22, 1.03, '+X', {
+          bodyColor: 0xf4f2ee, panelColor: 0xe8e4dc, trimColor: 0xded9cf, plinthColor: 0xd0cac0, handleColor: 0x334155, doors: 2, hasLoft: true
+        });
+        w2.position.set(1.32, 1.11, 8.705); g.add(w2);
         tallFixtureRecords3D.push({ mesh: w2, fullH: 2.22, fullY: 1.11, mode: 'scale', room: 'hab2', wallNormal: [-1, 0] });
 
         // Decoración acogedora Hab. 2 — TAZ (techo 2.25 m: alfombra pasillera, planta NE, balda libros + tira LED cálida + 2 pósters en pared Norte)
@@ -6193,8 +6299,10 @@
         g.add(hab2TazDecor3D);
       });
       addFixtureGroup(['hab1'], [], g => {
-        const w1 = new THREE.Mesh(new THREE.BoxGeometry(0.56, 2.22, 0.90), cabMat);
-        w1.position.set(3.35, 1.11, 11.59); w1.castShadow = true; g.add(w1);
+        const w1 = buildWardrobeVisual3D(0.56, 2.22, 0.90, '-X', {
+          bodyColor: 0xf4f2ee, panelColor: 0xe8e4dc, trimColor: 0xded9cf, plinthColor: 0xd0cac0, handleColor: 0x334155, doors: 2, hasLoft: true
+        });
+        w1.position.set(3.35, 1.11, 11.59); g.add(w1);
         hab1Wardrobe3D = w1;
         tallFixtureRecords3D.push({ mesh: w1, fullH: 2.22, fullY: 1.11, mode: 'scale', room: 'hab1', wallNormal: [1, 0], hideInWalkMode: true });
 
@@ -6322,12 +6430,128 @@
         cis.position.set(4.94 + 0.085, 0.39, 4.51 + 0.22); cis.castShadow = true; g.add(cis);
         const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.40, 14), sharedMats3D.white);
         bowl.position.set(4.75, 0.20, 4.73); bowl.castShadow = true; g.add(bowl);
-        // Plato de ducha + mampara cristal al Sur
+        // Plato de ducha + desagüe + mampara cristal con perfilería cromada + columna de ducha completa (lluvia + ducha de mano + cesta)
+        const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.14 });
+        const nozzleMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.72 });
         const tray = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.06, 0.76), sharedMats3D.white);
-        tray.position.set(2.96 + 1.075, 0.03, 5.35 + 0.38); g.add(tray);
-        const screen = new THREE.Mesh(new THREE.BoxGeometry(2.12, 1.92, 0.025), sharedMats3D.glass);
-        screen.position.set(2.96 + 1.06, 0.99, 5.35); g.add(screen);
-        tallFixtureRecords3D.push({ mesh: screen, fullH: 1.92, fullY: 0.99, baseY: 0.03, mode: 'scale', room: 'bano' });
+        tray.position.set(2.96 + 1.075, 0.03, 5.35 + 0.38); tray.receiveShadow = true; g.add(tray);
+        // Desagüe cromado cuadrado sobre el plato
+        const drain = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.008, 0.12), chromeMat);
+        drain.position.set(3.26, 0.062, 5.73); g.add(drain);
+        for (let s = -2; s <= 2; s++) {
+          const slot = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.009, 0.006), nozzleMat);
+          slot.position.set(3.26, 0.063, 5.73 + s * 0.020); g.add(slot);
+        }
+
+        // Mampara de cristal con perfilería cromada y tirador (origen centrado en y=0.99 para escalar limpiamente en cutaway)
+        const screenGroup = new THREE.Group();
+        screenGroup.position.set(2.96 + 1.06, 0.99, 5.35);
+        const screenGlass = new THREE.Mesh(new THREE.BoxGeometry(2.10, 1.90, 0.020), sharedMats3D.glass);
+        screenGroup.add(screenGlass);
+        [-1.05, 0.06, 1.05].forEach((px, idx) => {
+          const prof = new THREE.Mesh(new THREE.BoxGeometry(idx === 1 ? 0.016 : 0.028, 1.92, 0.034), chromeMat);
+          prof.position.set(px, 0, 0); screenGroup.add(prof);
+        });
+        const topRail = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.026, 0.034), chromeMat);
+        topRail.position.set(0, 0.955, 0); screenGroup.add(topRail);
+        const botRail = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.022, 0.034), chromeMat);
+        botRail.position.set(0, -0.95, 0); screenGroup.add(botRail);
+        // Tirador cromado vertical de la puerta corredera de la mampara
+        const mamHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.30, 8), chromeMat);
+        mamHandle.position.set(0.28, 0.04, -0.042); screenGroup.add(mamHandle);
+        [-0.11, 0.11].forEach(oy => {
+          const st = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.038, 6), chromeMat);
+          st.rotation.x = Math.PI / 2; st.position.set(0.28, 0.04 + oy, -0.020); screenGroup.add(st);
+        });
+        g.add(screenGroup);
+        tallFixtureRecords3D.push({ mesh: screenGroup, fullH: 1.92, fullY: 0.99, baseY: 0.03, mode: 'scale', room: 'bano' });
+
+        // Columna de ducha termostática en pared Oeste (x=2.97, z=5.73) mirando al Este (+X)
+        const showerCol3D = new THREE.Group();
+        // 1. Grifo mezclador termostático + embellecedores pared + mandos laterales (y=1.05)
+        [5.64, 5.82].forEach(ez => {
+          const esc = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.034, 0.022, 16), chromeMat);
+          esc.rotation.z = Math.PI / 2; esc.position.set(2.982, 1.05, ez); showerCol3D.add(esc);
+          const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.055, 10), chromeMat);
+          neck.rotation.z = Math.PI / 2; neck.position.set(3.015, 1.05, ez); showerCol3D.add(neck);
+        });
+        const mixerBar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.27, 16), chromeMat);
+        mixerBar.rotation.x = Math.PI / 2; mixerBar.position.set(3.045, 1.05, 5.73); mixerBar.castShadow = true; showerCol3D.add(mixerBar);
+        [5.585, 5.875].forEach(kz => {
+          const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.023, 0.023, 0.034, 14), chromeMat);
+          knob.rotation.x = Math.PI / 2; knob.position.set(3.045, 1.05, kz); showerCol3D.add(knob);
+          const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.008, 14), nozzleMat);
+          ring.rotation.x = Math.PI / 2; ring.position.set(3.045, 1.05, kz + (kz < 5.73 ? 0.014 : -0.014)); showerCol3D.add(ring);
+        });
+
+        // 2. Barra vertical cromada (y=1.05..2.14) + soporte pared superior + cuello de cisne + alcachofa lluvia 24×24 cm
+        const riser = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 1.10, 12), chromeMat);
+        riser.position.set(3.035, 1.60, 5.73); riser.castShadow = true; showerCol3D.add(riser);
+        const topBrk = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.068, 10), chromeMat);
+        topBrk.rotation.z = Math.PI / 2; topBrk.position.set(3.005, 2.02, 5.73); showerCol3D.add(topBrk);
+        const topEsc = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.014, 14), chromeMat);
+        topEsc.rotation.z = Math.PI / 2; topEsc.position.set(2.978, 2.02, 5.73); showerCol3D.add(topEsc);
+
+        const gooseCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(3.035, 2.13, 5.73),
+          new THREE.Vector3(3.045, 2.20, 5.73),
+          new THREE.Vector3(3.16,  2.22, 5.73),
+          new THREE.Vector3(3.32,  2.21, 5.73),
+          new THREE.Vector3(3.36,  2.14, 5.73)
+        ]);
+        const goosePipe = new THREE.Mesh(new THREE.TubeGeometry(gooseCurve, 18, 0.010, 10, false), chromeMat);
+        goosePipe.castShadow = true; showerCol3D.add(goosePipe);
+
+        // Alcachofa moderna de lluvia cuadrada (24 × 24 cm) en y=2.12
+        const ballJoint = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), chromeMat);
+        ballJoint.position.set(3.36, 2.135, 5.73); showerCol3D.add(ballJoint);
+        const rainHead = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.015, 0.24), chromeMat);
+        rainHead.position.set(3.36, 2.118, 5.73); rainHead.castShadow = true; showerCol3D.add(rainHead);
+        const rainFace = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.005, 0.21), nozzleMat);
+        rainFace.position.set(3.36, 2.109, 5.73); showerCol3D.add(rainFace);
+
+        // 3. Ducha de mano en soporte deslizante (y=1.48) + flexo metálico curvado al mezclador
+        const slider = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.042, 0.036), chromeMat);
+        slider.position.set(3.05, 1.48, 5.73); showerCol3D.add(slider);
+        const wandG = new THREE.Group();
+        wandG.position.set(3.078, 1.50, 5.73);
+        wandG.rotation.z = -0.34;
+        const wandHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.010, 0.145, 10), chromeMat);
+        wandG.add(wandHandle);
+        const wandHead = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.036, 0.022, 16), chromeMat);
+        wandHead.rotation.z = Math.PI / 2 - 0.25; wandHead.position.set(0.015, 0.088, 0); wandG.add(wandHead);
+        const wandFace = new THREE.Mesh(new THREE.CylinderGeometry(0.039, 0.039, 0.006, 14), nozzleMat);
+        wandFace.rotation.z = Math.PI / 2 - 0.25; wandFace.position.set(0.026, 0.084, 0); wandG.add(wandFace);
+        showerCol3D.add(wandG);
+
+        const hoseCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(3.045, 1.02, 5.79),
+          new THREE.Vector3(3.065, 0.78, 5.83),
+          new THREE.Vector3(3.075, 0.72, 5.78),
+          new THREE.Vector3(3.065, 1.08, 5.74),
+          new THREE.Vector3(3.052, 1.43, 5.73)
+        ]);
+        const hose = new THREE.Mesh(new THREE.TubeGeometry(hoseCurve, 22, 0.007, 8, false), chromeMat);
+        showerCol3D.add(hose);
+
+        // 4. Cesta esquinera cromada (SO de la ducha) con 2 botes de champú y gel
+        const caddyBase = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.010, 0.18), chromeMat);
+        caddyBase.position.set(3.07, 1.18, 6.00); showerCol3D.add(caddyBase);
+        const caddyRailF = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.010, 0.008), chromeMat);
+        caddyRailF.position.set(3.07, 1.23, 5.914); showerCol3D.add(caddyRailF);
+        const caddyRailR = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.010, 0.18), chromeMat);
+        caddyRailR.position.set(3.156, 1.23, 6.00); showerCol3D.add(caddyRailR);
+        const btlTeal = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.028, 0.16, 10), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.34 }));
+        btlTeal.position.set(3.05, 1.265, 6.02); showerCol3D.add(btlTeal);
+        const capTeal = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.026, 8), sharedMats3D.white);
+        capTeal.position.set(3.05, 1.355, 6.02); showerCol3D.add(capTeal);
+        const btlAmber = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.135, 10), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.38 }));
+        btlAmber.position.set(3.11, 1.252, 5.96); showerCol3D.add(btlAmber);
+        const capAmber = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.018, 8), darkAppMat);
+        capAmber.position.set(3.11, 1.328, 5.96); showerCol3D.add(capAmber);
+
+        g.add(showerCol3D);
+        tallFixtureRecords3D.push({ mesh: showerCol3D, mode: 'hide-on-wall-cut', room: 'bano', wallNormal: [-1, 0] });
       });
 
       // Cocina en L
@@ -8273,15 +8497,90 @@
         g.add(diff);
         walkEnclosure3D.add(g);
       }
+
+      // Ventiladores de techo modernos con luz LED cálida integrada (Salón + 4 Habitaciones)
+      ceilingFanRotors3D.length = 0;
+      const fanWoodBladeMat = new THREE.MeshStandardMaterial({ color: 0xb98a5b, roughness: 0.56, metalness: 0.04 });
+      const fanBlackBladeMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.42, metalness: 0.25 });
+      const fanWhiteHubMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.36, metalness: 0.18 });
+      const fanDarkHubMat = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.34, metalness: 0.52 });
+
+      function addCeilingFanLight(x, ceilY, z, opts = {}) {
+        const isLow = ceilY <= 2.35;
+        const bladeR = opts.bladeR || (isLow ? 0.44 : 0.52);
+        const darkStyle = !!opts.dark;
+        const rodLen = isLow ? 0.048 : 0.105;
+        const hubMat = darkStyle ? fanDarkHubMat : fanWhiteHubMat;
+        const bladeMat = darkStyle ? fanBlackBladeMat : fanWoodBladeMat;
+        const trimRingMat = darkStyle ? ironMat : plafonRimMat;
+
+        const fg = new THREE.Group();
+        fg.position.set(x, ceilY, z);
+
+        // Florón de techo + tija corta
+        const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.064, 0.034, 20), hubMat);
+        canopy.position.y = -0.017; fg.add(canopy);
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, rodLen, 12), trimRingMat);
+        rod.position.y = -0.034 - rodLen / 2; fg.add(rod);
+
+        // Carcasa del motor + aro metálico decorativo
+        const hubY = -0.034 - rodLen - 0.028;
+        const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.112, 0.056, 24), hubMat);
+        motor.position.y = hubY; motor.castShadow = true; fg.add(motor);
+        const accentRing = new THREE.Mesh(new THREE.TorusGeometry(0.114, 0.006, 8, 24), trimRingMat);
+        accentRing.rotation.x = Math.PI / 2; accentRing.position.y = hubY - 0.024; fg.add(accentRing);
+
+        // Rotor giratorio con 4 aspas estilizadas (perfil curvo + inclinación aerodinámica 10°)
+        const rotor = new THREE.Group();
+        rotor.position.y = hubY - 0.004;
+        const bShape = new THREE.Shape();
+        bShape.moveTo(0.095, -0.032);
+        bShape.quadraticCurveTo(bladeR * 0.55, -0.068, bladeR - 0.03, -0.052);
+        bShape.quadraticCurveTo(bladeR + 0.01, 0, bladeR - 0.03, 0.052);
+        bShape.quadraticCurveTo(bladeR * 0.55, 0.068, 0.095, 0.032);
+        bShape.closePath();
+        const bladeGeom = new THREE.ExtrudeGeometry(bShape, { depth: 0.008, bevelEnabled: false });
+        bladeGeom.rotateX(-Math.PI / 2);
+
+        for (let i = 0; i < 4; i++) {
+          const arm = new THREE.Group();
+          arm.rotation.y = (i * Math.PI) / 2;
+          const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.010, 0.032), trimRingMat);
+          bracket.position.set(0.115, 0.004, 0); arm.add(bracket);
+          const blade = new THREE.Mesh(bladeGeom, bladeMat);
+          blade.rotation.x = 0.16; // inclinación de aspa
+          blade.castShadow = true; arm.add(blade);
+          rotor.add(arm);
+        }
+        rotor.rotation.y = opts.phase || 0;
+        fg.add(rotor);
+        ceilingFanRotors3D.push(rotor);
+
+        // Plafón difusor LED cálido luminoso bajo el motor
+        const dome = new THREE.Mesh(
+          new THREE.SphereGeometry(0.110, 20, 12, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5),
+          plafonDiffMat
+        );
+        dome.scale.set(1, 0.48, 1);
+        dome.position.y = hubY - 0.026;
+        fg.add(dome);
+
+        walkEnclosure3D.add(fg);
+      }
+
+      // 5 Ventiladores de techo con luz (Salón + 4 Habitaciones)
+      addCeilingFanLight(1.46, 2.75, 2.55, { bladeR: 0.56, dark: false, phase: 0.3 });  // Menjador / Saló (2.75 m -> aspas y≈2.58)
+      addCeilingFanLight(2.00, 2.25, 12.30, { bladeR: 0.44, dark: false, phase: 0.9 }); // Hab. 1 — ADRIA (2.25 m -> aspas y≈2.13)
+      addCeilingFanLight(3.05, 2.25, 9.12, { bladeR: 0.44, dark: false, phase: 1.5 });  // Hab. 2 — TAZ (2.25 m -> aspas y≈2.13)
+      addCeilingFanLight(5.18, 2.75, 2.12, { bladeR: 0.52, dark: true,  phase: 2.1 });  // Hab. 3 — WESO EMO (2.75 m, aspas negro mate!)
+      addCeilingFanLight(6.04, 2.75, 4.80, { bladeR: 0.43, dark: false, phase: 2.7 });  // Hab. 4 — YAHIZA (2.75 m)
+
+      // Plafones LED planos en estancias secundarias / húmedas / paso
       [
-        [1.46, 2.75, 2.35, 0.21], [1.46, 2.75, 4.75, 0.21], // salon (x2)
-        [5.18, 2.75, 2.12, 0.19],                           // hab3
-        [6.04, 2.75, 4.80, 0.17],                           // hab4
+        [1.46, 2.75, 4.95, 0.18],                           // salon zona Sur (junto a Setup Yahiza)
         [4.04, 2.75, 5.22, 0.16],                           // bano
         [5.72, 2.75, 8.10, 0.18],                           // galeria
         [2.70, 2.25, 7.15, 0.18],                           // cocina
-        [3.05, 2.25, 9.12, 0.18],                           // hab2
-        [2.00, 2.25, 12.30, 0.17],                          // hab1
         [0.475, 2.25, 7.40, 0.13], [0.475, 2.25, 9.90, 0.13], // pasillo (x2)
         [2.25, 2.25, 10.59, 0.15],                          // recibidor
         [4.04, 2.25, 3.88, 0.14],                           // distribuidor
@@ -8338,6 +8637,7 @@
       bobPhase: 0,
       autoDoors: true,
       headBob: true,
+      fansSpinning: true,
       isPointerLocked: false,
       overlayDismissed: false,
       roomKey: 'rellano',
@@ -8893,6 +9193,9 @@
     document.getElementById('toggle-paseo-headbob').addEventListener('change', (e) => {
       walkState.headBob = e.target.checked;
     });
+    document.getElementById('toggle-paseo-fans').addEventListener('change', (e) => {
+      walkState.fansSpinning = e.target.checked;
+    });
     document.getElementById('btn-paseo-lighting').addEventListener('click', () => {
       isNight3D = !isNight3D;
       updateLighting3D();
@@ -8931,6 +9234,11 @@
 
       if (activeMainTab === 'paseo3d') {
         updateWalkMode3D(dt);
+        if (walkState.fansSpinning && ceilingFanRotors3D.length) {
+          for (let i = 0; i < ceilingFanRotors3D.length; i++) {
+            ceilingFanRotors3D[i].rotation.y += dt * (2.15 + (i % 3) * 0.12);
+          }
+        }
         renderer3D.render(scene3D, camera3D);
         return;
       }
